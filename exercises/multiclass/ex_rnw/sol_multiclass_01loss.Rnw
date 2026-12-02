@@ -1,6 +1,6 @@
 \begin{enumerate}
   \item 
-  	As seen in the \href{https://github.com/slds-lmu/lecture_sl/blob/main/slides-pdf/slides-advriskmin-classification-01.pdf}{0-1-Loss presentation, slide 2}, the discrete classifier that minimizes the risk $\hxbayes$ (the Bayes optimal classifier) is:
+  	As seen in the \href{https://github.com/slds-lmu/lecture_sl/blob/main/slides-pdf/01-advriskmin/01-advriskmin-07-classification-01.pdf}{0-1-Loss presentation, slide 2}, the discrete classifier that minimizes the risk $\hxbayes$ (the Bayes optimal classifier) is:
   	
     \begin{equation}
   	  \begin{aligned}
