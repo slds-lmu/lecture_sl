@@ -107,7 +107,7 @@ c) Use b) to infer that $\var(||\bm{X}||_2) \leq 2$ by using the following steps
 
    (i) Write $\var(||\bm{X}||_2) = \var(||\bm{X}||_2 - \sqrt{p})$.
    (ii) For any random variable $Y$ it holds that $\var(Y) \leq \E(Y^2)$.
-   (iii) If you encounter the term $\E[||\bm{X}||_2]$, write it as $\E[\underbrace{||\bm{X}||_2 - \sqrt{p}}_{=(*)} + \sqrt{p}]$ and use b) for $(*)$.
+   (iii) If you encounter $\E[||\bm{X}||_2]$, write it as $\E[\underbrace{||\bm{X}||_2 - \sqrt{p}}_{=(*)} + \sqrt{p}]$ and use b) for $(*)$.
 
 ::: {.sol}
 The variance can be bounded as follows:
