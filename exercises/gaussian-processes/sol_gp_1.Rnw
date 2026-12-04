@@ -5,7 +5,6 @@ library('knitr')
 knitr::set_parent("../../style/preamble_ueb.Rnw")
 @
 \newcommand{\xvp}{\mathbf{x}^\prime}
-\newcommand{\vv}{\mathbf{v}}
 \newcommand{\dv}{\mathbf{d}}
 
 \kopfsl{}{Gaussian Processes}
