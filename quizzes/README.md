@@ -4,6 +4,8 @@ In-class quiz questions for [Particify](https://particify.de), versioned here.
 Each statement carries its truth value, an explanation, and the slides it refers to.
 
 **Edit questions only in the YAML files, never directly in Particify.**
+To work on a chapter's questions with Claude Code, use the skill `/quiz-review`
+(`.claude/skills/quiz-review/SKILL.md`): it covers the editorial workflow; this README covers format and tooling.
 The Particify import files and solution sheets are generated from the YAML.
 
 ## Structure
