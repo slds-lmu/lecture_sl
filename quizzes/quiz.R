@@ -6,10 +6,16 @@
 #             <unit>-solutions.md  (human-readable solution sheet)
 #   - import: converts a Particify export into a YAML skeleton (one-off migration;
 #             `why` and `slides` are left empty)
+#   - new:    creates an empty YAML template for a new unit
+#   - sessions: splits all units into one Particify file per lecture session, following a
+#             semester plan schedule-<semester>.yml; output goes to sessions/<semester>/
+# import and new never overwrite an existing YAML source.
 #
-# Usage (working directory: quizzes/):
+# Usage (working directory: quizzes/; <unit> = chapter folder name in slides/):
 #   Rscript quiz.R build  <unit>/<unit>.yml
 #   Rscript quiz.R import <particify-export.csv> <unit>/<unit>.yml
+#   Rscript quiz.R new    <unit>/<unit>.yml
+#   Rscript quiz.R sessions schedule-<semester>.yml
 
 options(warn = 1L)
 suppressWarnings(library(yaml))
@@ -165,7 +171,20 @@ yaml_folded = function(key, value, indent) {
   c(paste0(pad, key, ": >-"), paste0(pad, "  ", strwrap(value, width = 100L - indent - 2L)))
 }
 
+# protect existing sources from being overwritten; units should match a slides chapter
+check_new_target = function(target) {
+  if (file.exists(target)) fail(target, "already exists, not overwriting (edit it directly or delete it first)")
+  unit = basename(dirname(target))
+  if (!dir.exists(file.path(slides_dir, unit))) fail(unit, "not a chapter folder in slides/")
+  dir.create(dirname(target), showWarnings = FALSE, recursive = TRUE)
+}
+
+# whitespace is normalized (double spaces, line ends) so the YAML can be wrapped safely
+squish = function(x) gsub("\\s+", " ", trimws(x))
+split_options = function(x) squish(strsplit(x, "\n", fixed = TRUE)[[1]])
+
 import_particify = function(export, target) {
+  check_new_target(target)
   text = read_text(export)
   sep = if (grepl("\t", sub("\n.*", "", text), fixed = TRUE)) "\t" else ","
   df = read.table(text = text, sep = sep, header = TRUE, quote = "\"", colClasses = "character",
@@ -192,8 +211,8 @@ import_particify = function(export, target) {
   )
   for (i in seq_len(nrow(df))) {
     row = df[i, ]
-    options = trimws(strsplit(row$options, "\n", fixed = TRUE)[[1]])
-    correct = trimws(strsplit(row$correctOptions, "\n", fixed = TRUE)[[1]])
+    options = split_options(row$options)
+    correct = split_options(row$correctOptions)
     if (!all(correct %in% options)) fail(export, sprintf("row %i: correct option not among options", i))
     lines = c(lines, paste0("  - body: ", yaml_quote(trimws(row$body))))
     if (!is.null(row$additionalText) && nzchar(trimws(row$additionalText))) {
@@ -215,18 +234,114 @@ import_particify = function(export, target) {
         "")
     }
   }
-  dir.create(dirname(target), showWarnings = FALSE, recursive = TRUE)
   writeLines(sub("\\s+$", "", lines[seq_len(length(lines) - 1L)]), target, useBytes = TRUE)
 
   # sanity check: re-read the skeleton and compare with the export
   quiz = suppressWarnings(read_quiz(target))
   for (i in seq_len(nrow(df))) {
     texts = vapply(quiz$questions[[i]]$statements, `[[`, "", "text")
-    if (!identical(texts, trimws(strsplit(df$options[i], "\n", fixed = TRUE)[[1]]))) {
-      fail(target, sprintf("question %i does not round-trip", i))
+    if (!identical(texts, split_options(df$options[i]))) {
+      file.remove(target)
+      fail(target, sprintf("question %i does not round-trip, nothing written", i))
     }
   }
   message("Wrote ", target, " (", nrow(df), " questions)")
+}
+
+# ---- Template for a new unit ----------------------------------------------------------------
+
+new_quiz = function(target) {
+  check_new_target(target)
+  statement = function(j) c(
+    "      - text: >-",
+    sprintf("          TODO statement %i", j),
+    "        correct: false",
+    "        why: ''",
+    "        slides: []",
+    "")
+  lines = c(
+    "# Fields per statement: text (shown in Particify, LaTeX allowed), correct (true/false),",
+    "# why (explanation for the solution sheet), slides (list of chunk + frame title), e.g.",
+    "#   slides:",
+    "#     - chunk: slides-regu-l2",
+    "#       frame: 'Ridge Regression / L2 Penalty'",
+    paste0("title: ", yaml_quote(basename(dirname(target)))),
+    "defaults:",
+    "  multiple: true",
+    "  abstentions: true",
+    "  duration: 0",
+    "",
+    "questions:",
+    "  - body: 'Which statements are true?'",
+    "    statements:",
+    unlist(lapply(1:4, statement))
+  )
+  writeLines(lines[seq_len(length(lines) - 1L)], target, useBytes = TRUE)
+  message("Wrote ", target)
+}
+
+# ---- Split questions into lecture sessions --------------------------------------------------
+
+read_schedule = function(path) {
+  schedule = read_yaml(path)
+  ids = vapply(schedule$sessions, `[[`, "", "id")
+  if (anyDuplicated(ids)) fail(path, "session ids must be unique")
+  chunks = unlist(lapply(schedule$sessions, `[[`, "chunks"))
+  if (anyDuplicated(chunks)) fail(path, paste("chunk scheduled twice:", chunks[duplicated(chunks)][1]))
+  missing = chunks[lengths(lapply(chunks, find_chunk)) == 0L]
+  if (length(missing) > 0L) fail(path, paste("chunk not found in slides/:", paste(missing, collapse = ", ")))
+  schedule
+}
+
+question_chunks = function(q) {
+  unique(unlist(lapply(q$statements, function(s) vapply(s$slides, `[[`, "", "chunk"))))
+}
+
+# a question belongs to the session of its last referenced chunk, unless it sets `session`
+assign_session = function(q, schedule) {
+  ids = vapply(schedule$sessions, `[[`, "", "id")
+  if (!is.null(q$session)) {
+    if (!q$session %in% ids) return(list(id = NA, reason = paste0("unknown session `", q$session, "`")))
+    return(list(id = q$session))
+  }
+  chunks = question_chunks(q)
+  if (length(chunks) == 0L) return(list(id = NA, reason = "no slide references"))
+  pos = vapply(chunks, function(ch) {
+    hit = which(vapply(schedule$sessions, function(se) ch %in% se$chunks, TRUE))
+    if (length(hit) == 0L) NA_integer_ else hit
+  }, 1L)
+  if (anyNA(pos)) return(list(id = NA, reason = paste("not scheduled:", paste(chunks[is.na(pos)], collapse = ", "))))
+  list(id = ids[max(pos)])
+}
+
+build_sessions = function(schedule_path) {
+  pattern = "^schedule-(.+)\\.ya?ml$"
+  if (!grepl(pattern, basename(schedule_path))) fail(schedule_path, "must be named schedule-<semester>.yml")
+  out_dir = file.path("sessions", sub(pattern, "\\1", basename(schedule_path)))
+  schedule = read_schedule(schedule_path)
+  ids = vapply(schedule$sessions, `[[`, "", "id")
+  by_session = setNames(vector("list", length(ids)), ids)
+
+  for (source in Sys.glob("*/*.yml")) {
+    quiz = suppressWarnings(read_quiz(source)) # content warnings are reported by `build`
+    for (i in seq_along(quiz$questions)) {
+      a = assign_session(quiz$questions[[i]], schedule)
+      if (is.na(a$id)) {
+        warning(sprintf("%s, question %i: no session (%s)", source, i, a$reason), call. = FALSE)
+      } else {
+        by_session[[a$id]] = c(by_session[[a$id]], list(quiz$questions[[i]]))
+      }
+    }
+  }
+
+  dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
+  file.remove(Sys.glob(file.path(out_dir, "*-particify.csv"))) # drop stale sessions
+  for (id in ids) {
+    n = length(by_session[[id]])
+    if (n == 0L) next
+    write_particify(list(questions = by_session[[id]]), file.path(out_dir, paste0(id, "-particify.csv")))
+    message(sprintf("%-40s %i question(s)", file.path(out_dir, id), n))
+  }
 }
 
 # ---- CLI -------------------------------------------------------------------------------------
@@ -236,6 +351,11 @@ if (length(args) == 2L && args[1] == "build") {
   build(args[2])
 } else if (length(args) == 3L && args[1] == "import") {
   import_particify(args[2], args[3])
+} else if (length(args) == 2L && args[1] == "new") {
+  new_quiz(args[2])
+} else if (length(args) == 2L && args[1] == "sessions") {
+  build_sessions(args[2])
 } else {
-  stop("Usage: Rscript quiz.R build <unit>/<unit>.yml | import <export.csv> <unit>/<unit>.yml", call. = FALSE)
+  stop("Usage: Rscript quiz.R build <unit>/<unit>.yml | import <export.csv> <unit>/<unit>.yml | ",
+    "new <unit>/<unit>.yml | sessions schedule-<semester>.yml", call. = FALSE)
 }
