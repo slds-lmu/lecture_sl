@@ -42,7 +42,7 @@ For each statement decide: keep, rephrase, replace, or drop. Criteria:
 - Instructive? Pure lists, definitions without insight, and distractors that only work by confusing symbols are weak
 - Is the `why` precise, and do the slide references (chunk, frame, anchor) point to the right page?
 
-Report to the user as a compact plain-text list (no tables, minimal LaTeX: the terminal output breaks easily).
+Report to the user as a compact table (statement | verdict | reason).
 
 ## Step 4: Draft the target set
 
