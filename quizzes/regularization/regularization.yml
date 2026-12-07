@@ -17,7 +17,7 @@ questions:
           $\lambda$ always yields $\lambda = 0$, i.e., plain ERM. $\lambda$ is a hyperparameter
           and is usually selected via (cross-)validation.
         slides:
-          - chunk: slides-regu-intro
+          - chunk: 05-regularization/01-intro
             frame: 'Regularized Empirical Risk Minimization'
             anchor: 'is hard to set manually and is usually selected via CV'
 
@@ -30,7 +30,7 @@ questions:
           in general because the $L1$ penalty is not differentiable at 0, not because of
           non-convexity.
         slides:
-          - chunk: slides-regu-l1
+          - chunk: 05-regularization/03-l1
             frame: 'Lasso Regression'
             anchor: 'still convex, but in general there is no analytical solution'
 
@@ -46,10 +46,10 @@ questions:
           c)_+$ with a constant $c$ proportional to $\lambda$: exact zeros for $|\hat\theta_j| \leq
           c$.
         slides:
-          - chunk: slides-regu-l2
+          - chunk: 05-regularization/02-l2
             frame: 'Ridge Regression / L2 Penalty'
             anchor: 'Can still analytically solve this'
-          - chunk: slides-regu-l1
+          - chunk: 05-regularization/03-l1
             frame: 'Orthonormal Design'
 
       - text: >-
@@ -62,10 +62,10 @@ questions:
           whose corners lie on the coordinate axes. The $L2$ ball has no corners, so ridge solutions
           are dense.
         slides:
-          - chunk: slides-regu-l1
+          - chunk: 05-regularization/03-l1
             frame: 'Lasso Regression'
             anchor: 'enforce sparse solutions'
-          - chunk: slides-regu-l1vsl2
+          - chunk: 05-regularization/04-l1vsl2
             frame: 'Lasso vs. ridge Geometry'
             anchor: 'solution likely touches a vertex of constraint region'
 
@@ -81,7 +81,7 @@ questions:
           "infinitely" regularized model is constant (for squared loss: the mean of $y$). This is why
           $\theta_0$ is typically excluded from $J(\boldsymbol{\theta})$.
         slides:
-          - chunk: slides-regu-l1vsl2
+          - chunk: 05-regularization/04-l1vsl2
             frame: 'Regularization and Feature Scaling'
             anchor: 'regularized model is the constant model'
 
@@ -94,7 +94,7 @@ questions:
           the rescaled coefficient is penalized differently, so all estimates change. For lasso, a
           unit change can even push a feature out of the model.
         slides:
-          - chunk: slides-regu-l1vsl2
+          - chunk: 05-regularization/04-l1vsl2
             frame: 'Regularization and Feature Scaling'
             anchor: 'usually standardize features in regularized models'
 
@@ -108,7 +108,7 @@ questions:
           strictly convex). Lasso tends to pick one feature somewhat arbitrarily and zero out the
           others.
         slides:
-          - chunk: slides-regu-l1vsl2
+          - chunk: 05-regularization/04-l1vsl2
             frame: 'Correlated Features'
             anchor: 'for ridge highly corr. features tend to have equal effects'
 
@@ -122,10 +122,10 @@ questions:
           the limit of $n$ selected features and makes correlated features enter or leave the
           model together.
         slides:
-          - chunk: slides-regu-l1vsl2
+          - chunk: 05-regularization/04-l1vsl2
             frame: 'Lasso vs. ridge Geometry'
             anchor: 'lasso selects at most'
-          - chunk: slides-regu-enetlogreg
+          - chunk: 05-regularization/05-enetlogreg
             frame: 'Elastic Net as L1/L2 combo'
             anchor: 'Selection of more than'
 
@@ -141,7 +141,7 @@ questions:
           orthonormal design, lasso shrinks large coefficients by a constant amount. SCAD and MCP were
           proposed to reduce this bias for large coefficients.
         slides:
-          - chunk: slides-regu-others
+          - chunk: 05-regularization/06-others
             frame: 'Ridge and lasso are biased estimators'
             anchor: 'the bias does not (necessarily) vanish'
 
@@ -153,7 +153,7 @@ questions:
           $||\boldsymbol{\theta}||_0 = \sum_j |\theta_j|^0$ is a count, so it induces sparsity
           without shrinkage. The price: a discontinuous, non-convex risk that is NP-hard to optimize.
         slides:
-          - chunk: slides-regu-others
+          - chunk: 05-regularization/06-others
             frame: 'L0 regularization'
             anchor: 'simply counts the nr of non-zero params'
 
@@ -167,7 +167,7 @@ questions:
           decision boundaries, and CV shows the reduced overfitting. Without penalty, weights can
           become extremely large.
         slides:
-          - chunk: slides-regu-nonlin
+          - chunk: 05-regularization/07-nonlin
             frame: 'Regularization in Nonlinear Models'
             anchor: 'affects smoothness of decision boundary'
 
@@ -181,7 +181,7 @@ questions:
           an $L2$, a Laplace prior an $L1$ penalty; a smaller prior variance means stronger
           regularization.
         slides:
-          - chunk: slides-regu-bayes
+          - chunk: 05-regularization/08-bayes
             frame: 'RRM vs. Bayes'
             anchor: 'corresponds to a zero-mean Laplace prior'
 
@@ -199,7 +199,7 @@ questions:
           \mathcal{R}_{\text{emp}}(\boldsymbol{\theta}^{[\text{old}]})$, with step size $\alpha$:
           the parameters decay by the factor $1 - \alpha \lambda$, not $\lambda$.
         slides:
-          - chunk: slides-regu-wd-vs-l2
+          - chunk: 05-regularization/09-wd-vs-l2
             frame: 'Weight decay vs. L2 Regularization'
             anchor: 'decays in magnitude'
 
@@ -211,7 +211,7 @@ questions:
           Training error typically keeps decreasing. Early stopping monitors the error on a
           held-out validation set and stops when it stops decreasing (after some patience steps).
         slides:
-          - chunk: slides-regu-early-stopping
+          - chunk: 05-regularization/12-early-stopping
             frame: 'Early Stopping'
             anchor: 'Stop when validation error stops decreasing'
 
@@ -224,7 +224,7 @@ questions:
           storing parameter copies, and less data for training (include $\mathcal{D}_{\text{val}}$
           afterwards).
         slides:
-          - chunk: slides-regu-early-stopping
+          - chunk: 05-regularization/12-early-stopping
             frame: 'Early Stopping and $L2$'
             anchor: 'Combinable with other regularization methods'
 
@@ -242,7 +242,7 @@ questions:
           + \lambda)$; these match for directions with small curvature ($\alpha \sigma_j \ll 1$,
           $\sigma_j \ll \lambda$). See Goodfellow et al. (2016), Sec. 7.8.
         slides:
-          - chunk: slides-regu-early-stopping
+          - chunk: 05-regularization/12-early-stopping
             frame: 'Early Stopping and $L2$'
             anchor: 'inversely proportional to'
 
@@ -260,10 +260,10 @@ reserve:
       also for $p > n$ or perfectly collinear features; adding positive values along the diagonal
       gives ridge regression its name.
     slides:
-      - chunk: slides-regu-l2
+      - chunk: 05-regularization/02-l2
         frame: 'Regularization in LM'
         anchor: 'OLS estimator requires full-rank design matrix'
-      - chunk: slides-regu-l2
+      - chunk: 05-regularization/02-l2
         frame: 'Ridge Regression / L2 Penalty'
         anchor: 'We add pos. entries along the diagonal'
 
@@ -275,7 +275,7 @@ reserve:
       ridge works well if there are many (weakly) influential features and with highly correlated
       features.
     slides:
-      - chunk: slides-regu-l1vsl2
+      - chunk: 05-regularization/04-l1vsl2
         frame: 'Summary'
         anchor: 'Lasso likely better if true underlying structure is sparse'
 
@@ -290,7 +290,7 @@ reserve:
       $\sigma_j \gg \lambda$, close to 0 for $\sigma_j \ll \lambda$. Directions that hardly
       reduce the risk are decayed away; important ones are preserved.
     slides:
-      - chunk: slides-regu-geom-l2
+      - chunk: 05-regularization/10-geom-l2
         frame: 'Geometric Analysis of $L2$ Regularization'
         anchor: 'are strongly shrunken'
 
@@ -305,6 +305,6 @@ reserve:
       + \lambda \sum_j |\theta_j|$. For diagonal $\boldsymbol{H}$, this separates over the
       $\theta_j$ and yields soft thresholding.
     slides:
-      - chunk: slides-regu-geom-l1
+      - chunk: 05-regularization/11-geom-l1
         frame: 'L1-Regularization'
         anchor: 'quadratic Taylor approximation of'
