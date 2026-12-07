@@ -16,6 +16,9 @@ Repo-specific notes. The shared rules above come from lecture_service; this sect
 - `exercises/<chapter>-quarto/` — Quarto exercises (`make` via `exercises/quarto.mk`).
   The target format for Quarto sheets is defined in `lecture_i2ml/EXERCISE_SPEC.md`; SL sheets partly predate it.
   Ask before converting or restructuring a sheet.
+- `quizzes/` — Particify quizzes: YAML source per chapter, generated import files per quiz set,
+  see `quizzes/README.md`. Edit only the YAML, then run `make` in `quizzes/`.
+  To rework a chapter's quiz, follow the skill `/quiz-review`.
 - `slides-pdf/`, `exercises-pdf/` — compiled PDFs, committed to git
 - `attic/` — parked material, do not touch unless asked
 

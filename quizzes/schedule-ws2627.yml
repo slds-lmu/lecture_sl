@@ -1,0 +1,152 @@
+# Semester plan: which slide chunks belong to which quiz set (usually one lecture session;
+# a set may span several sessions, e.g. a whole chapter).
+# `make` generates one Particify file per session in sessions/ws2627/, containing all questions whose
+# slide references are all covered once this session is over (i.e., assigned to the session of
+# their last referenced chunk). A question can override this with `session: <id>`.
+# Source: WS2627_SL_Timetable_moodle (section numbers refer to the I2ML website).
+# Not scheduled (not on the website): slides-nonlinsvm-uniapprox, slides-gp-mean
+
+semester: 'WS 2026/27'
+sessions:
+  - id: 01-advriskmin-1
+    date: 2026-10-23
+    topic: 'Risk Minimization (Part 1: Intro + Regression), 11.1-11.6'
+    chunks:
+      - slides-advriskmin-risk-minimization-basics
+      - slides-advriskmin-losses-properties
+      - slides-advriskmin-pseudo-residuals
+      - slides-advriskmin-regression-l2-l1
+      - slides-advriskmin-regression-l1-deepdive
+      - slides-advriskmin-regression-further-losses
+
+  - id: 02-advriskmin-2
+    date: 2026-10-23
+    topic: 'Risk Minimization (Part 2: Classification), 11.7-11.14'
+    chunks:
+      - slides-advriskmin-classification-01
+      - slides-advriskmin-classification-bernoulli
+      - slides-advriskmin-some-details-deepdive
+      - slides-advriskmin-logreg-deepdive
+      - slides-advriskmin-classification-brier-l1
+      - slides-advriskmin-classification-furtherlosses
+      - slides-advriskmin-proper-scoring-rules
+      - slides-advriskmin-tree-splitting-deepdive
+
+  - id: 03-advriskmin-3-multiclass-1
+    date: 2026-11-06
+    topic: 'Risk Minimization (Part 3) + Multiclass, 11.15-11.18, 12.1-12.2'
+    chunks:
+      - slides-advriskmin-max-likelihood
+      - slides-advriskmin-bias-variance-decomposition-1
+      - slides-advriskmin-bias-variance-decomposition-2
+      - slides-advriskmin-bias-variance-decomposition-deepdive
+      - slides-mc-losses
+      - slides-mc-softmax-regression
+
+  - id: 04-multiclass-2-info-1
+    date: 2026-11-13
+    topic: 'Multiclass + Information Theory (Part 1), 12.3-12.4, 13.1-13.4'
+    chunks:
+      - slides-mc-binary-reduction
+      - slides-mc-codebooks
+      - slides-info-entropy
+      - slides-info-entropy2
+      - slides-info-diffent
+      - slides-info-kl
+
+  - id: 05-info-2
+    date: 2026-11-13
+    topic: 'Information Theory (Part 2), 13.5-13.11'
+    chunks:
+      - slides-info-cross-entropy-kld
+      - slides-info-ml
+      - slides-info-mutual-info
+      - slides-info-mutual-info2
+      - slides-info-sourcecoding
+      - slides-info-sourcecoding2
+      - slides-info-mi-deepdive
+
+  - id: 06-cod-regu-intro
+    date: 2026-11-27
+    topic: 'Curse of Dimensionality + Regularization (Intro), 14.1-14.2, 15.1'
+    chunks:
+      - slides-cod
+      - slides-cod-examples
+      - slides-regu-intro
+
+  # regularization parts 1 + 2 (2026-11-27, 2026-12-11) as one quiz set, played in the linear SVM slot
+  - id: 07-regu
+    date: 2026-12-11
+    topic: 'Regularization (Parts 1 + 2), 15.2-15.14'
+    chunks:
+      - slides-regu-l2
+      - slides-regu-l1
+      - slides-regu-l1vsl2
+      - slides-regu-enetlogreg
+      - slides-regu-others
+      - slides-regu-nonlin
+      - slides-regu-bayes
+      - slides-regu-wd-vs-l2
+      - slides-regu-geom-l2
+      - slides-regu-geom-l1
+      - slides-regu-early-stopping
+      - slides-regu-ridge-deepdive
+      - slides-regu-lasso-deepdive
+
+  - id: 08-linear-svm
+    date: 2026-12-11
+    topic: 'Linear SVM, 16.1-16.5'
+    chunks:
+      - slides-linsvm-hard-margin
+      - slides-linsvm-hard-margin-dual
+      - slides-linsvm-soft-margin
+      - slides-linsvm-erm
+      - slides-linsvm-optimization
+
+  - id: 09-nonlinear-svm
+    date: 2027-01-08
+    topic: 'Non-linear SVM, 17.1-17.6'
+    chunks:
+      - slides-nonlinsvm-featuregen
+      - slides-nonlinsvm-kernel-trick
+      - slides-nonlinsvm-kernel-poly
+      - slides-nonlinsvm-rkhs-repr
+      - slides-nonlinsvm-kernel-rbf
+      - slides-nonlinsvm-modelsel
+
+  - id: 10-boosting-1
+    date: 2027-01-15
+    topic: 'Boosting (Part 1), 18.1-18.5'
+    chunks:
+      - slides-boosting-intro-adaboost
+      - slides-boosting-gradient-boosting-concept
+      - slides-boosting-regression-illustrations
+      - slides-boosting-gbm-regularization
+      - slides-boosting-gbm-classification
+
+  - id: 11-boosting-2
+    date: 2027-01-15
+    topic: 'Boosting (Part 2), 18.6-18.12'
+    chunks:
+      - slides-boosting-gbm-with-trees-1
+      - slides-boosting-gbm-with-trees-2
+      - slides-boosting-xgboost
+      - slides-boosting-cwb-basics
+      - slides-boosting-cwb-basics2
+      - slides-boosting-cwb-glm
+      - slides-boosting-cwb-advanced
+
+  - id: 12-gp-1
+    date: 2027-01-29
+    topic: 'Gaussian Processes (Part 1), 19.1-19.3'
+    chunks:
+      - slides-gp-bayes-lm
+      - slides-gp-basic
+      - slides-gp-covariance
+
+  - id: 13-gp-2
+    date: 2027-01-29
+    topic: 'Gaussian Processes (Part 2) + Q&A, 19.4-19.5'
+    chunks:
+      - slides-gp-prediction
+      - slides-gp-training
