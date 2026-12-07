@@ -1,0 +1,178 @@
+title: 'C16-Regularization'
+defaults:
+  multiple: true
+  abstentions: true
+  duration: 0
+
+questions:
+  - body: 'Which statements are true?'
+    statements:
+      - text: >-
+          Elastic net combines lasso and ridge regression by adding an L1 and an L2 penalty -
+          weighted with two different control parameters - to the empirical risk minimization
+          problem.
+        correct: true
+        why: >-
+          The elastic net risk is $\mathcal{R}_{\text{emp}}(\boldsymbol{\theta}) + \lambda_1
+          ||\boldsymbol{\theta}||_1 + \lambda_2 ||\boldsymbol{\theta}||_2^2$. It is often
+          reparametrized as $\lambda((1 - \alpha) ||\boldsymbol{\theta}||_1 + \alpha
+          ||\boldsymbol{\theta}||_2^2)$, where $\lambda$ sets the overall strength and $\alpha$ the
+          L2 portion; these are still two hyperparameters.
+        slides:
+          - chunk: slides-regu-enetlogreg
+            frame: 'Elastic Net as L1/L2 combo'
+
+      # REVIEW: lambda has no special role at 1; maybe students confuse it with alpha in elastic net
+      - text: >-
+          The closer the control parameter $\lambda$ is to 1, the more the regularized model tends
+          to overfit.
+        correct: false
+        why: >-
+          $\lambda \geq 0$ has no special value at 1. The higher $\lambda$, the more complexity is
+          penalized: $\lambda = 0$ is plain ERM (most prone to overfitting), $\lambda \to \infty$
+          gives the simplest possible model (underfitting).
+        slides:
+          - chunk: slides-regu-intro
+            frame: 'Regularized Empirical Risk Minimization'
+
+      # REVIEW: underdetermined problems are only covered in attic/slides-regu-underdetermined.tex,
+      # not in the current slides; keep, rephrase, or replace?
+      - text: >-
+          An “underdetermined” regression problem is a problem where $n > p$.
+        correct: false
+        why: >-
+          Underdetermined means more unknowns than equations, i.e., $p > n$: $\boldsymbol{X}$ has
+          more columns than rows, so $\boldsymbol{X}^T \boldsymbol{X}$ is singular and least squares
+          has infinitely many solutions. Regularization (e.g., ridge) makes the problem well-posed
+          again.
+        slides:
+          - chunk: slides-regu-l1vsl2
+            frame: 'Summary'
+          - chunk: slides-regu-enetlogreg
+            frame: 'Elastic Net as L1/L2 combo'
+
+      # REVIEW: Tikhonov is only mentioned in attic/slides-regu-underdetermined.tex. Strictly,
+      # Tikhonov regularization is more general (penalty ||Gamma theta||^2); ridge is the case Gamma = I
+      - text: >-
+          Tikhonov regularization used in numerical analysis is the same as ridge regression.
+        correct: true
+        why: >-
+          Minimizing $||\boldsymbol{y} - \boldsymbol{X}\boldsymbol{\theta}||_2^2 + \lambda
+          ||\boldsymbol{\theta}||_2^2$ is known as Tikhonov regularization in numerical analysis
+          and as ridge regression in statistics. (Tikhonov's general form penalizes
+          $||\boldsymbol{\Gamma} \boldsymbol{\theta}||_2^2$; ridge is the special case
+          $\boldsymbol{\Gamma} = \boldsymbol{I}$.)
+        slides:
+          - chunk: slides-regu-l2
+            frame: 'Ridge Regression / L2 Penalty'
+
+  - body: 'Which statements are true?'
+    statements:
+      - text: >-
+          The L0 regularization uses a discrete measurement by counting how many entries in the
+          parameter vector $\boldsymbol{\theta}$ are non-zero.
+        correct: true
+        why: >-
+          $||\boldsymbol{\theta}||_0 = \sum_j |\theta_j|^0$ counts the non-zero parameters. It
+          induces sparsity but does not shrink; the regularized risk is neither continuous nor
+          convex.
+        slides:
+          - chunk: slides-regu-others
+            frame: 'L0 regularization'
+
+      # REVIEW: "prevents" is strong; "helps to prevent" would be more precise
+      - text: >-
+          Using regularization in nonlinear models leads to smoother, simpler prediction surfaces
+          and hence prevents overfitting.
+        correct: true
+        why: >-
+          With an L2 penalty, e.g., in a neural network, larger $\lambda$ keeps weights small and
+          makes decision boundaries smoother. The spirals example and the CV curves show the
+          reduction of overfitting.
+        slides:
+          - chunk: slides-regu-nonlin
+            frame: 'Regularization in Nonlinear Models'
+
+      - text: >-
+          In Bayesian regularization the log-posteriori corresponds to the regularizer.
+        correct: false
+        why: >-
+          The MAP estimator minimizes $-\log p(y | \boldsymbol{\theta}, \boldsymbol{x}) - \log
+          q(\boldsymbol{\theta})$. The negative log-likelihood corresponds to the loss and the
+          negative log-prior to the regularizer, $J(\boldsymbol{\theta}) \propto -\log
+          q(\boldsymbol{\theta})$. The log-posterior corresponds to the whole (negative)
+          regularized risk.
+        slides:
+          - chunk: slides-regu-bayes
+            frame: 'RRM vs. Bayes'
+
+      - text: >-
+          When L2 regularized risk is optimized by gradient descent then the updated parameter vector
+          $\boldsymbol{\theta}$ is multiplied with the regularization parameter $\lambda$ which
+          causes the so-called weight decay.
+        correct: false
+        why: >-
+          The GD update is $\boldsymbol{\theta}^{[\text{new}]} = \boldsymbol{\theta}^{[\text{old}]}
+          (1 - \alpha \lambda) - \alpha \nabla \mathcal{R}_{\text{emp}}(\boldsymbol{\theta}^{[\text{old}]})$:
+          the old parameter vector is multiplied by $(1 - \alpha \lambda)$, with step size $\alpha$,
+          not by $\lambda$.
+        slides:
+          - chunk: slides-regu-wd-vs-l2
+            frame: 'Weight decay vs. L2 Regularization'
+
+  - body: 'Which statements are true?'
+    statements:
+      # REVIEW: ambiguous. Every component along the eigenvectors of H is shrunk, but not uniformly,
+      # and single coefficients in the original coordinates can grow (e.g., correlated features)
+      - text: >-
+          L2 regularization results in overall shrinkage of all parameters.
+        correct: true
+        why: >-
+          The ridge solution shrinks $\hat{\boldsymbol{\theta}}$ towards 0: along the $j$-th
+          eigenvector of the Hessian $\boldsymbol{H}$, the component is rescaled by $\sigma_j /
+          (\sigma_j + \lambda) < 1$. No coefficient becomes exactly 0 (unlike lasso), but
+          directions with small eigenvalues are shrunk much more strongly.
+        slides:
+          - chunk: slides-regu-l2
+            frame: 'Ridge Regression / L2 Penalty'
+          - chunk: slides-regu-geom-l2
+            frame: 'Geometric Analysis of $L2$ Regularization'
+
+      - text: >-
+          The approximated L1 regularized risk can be decomposed into the sum of the L1 penalty term
+          plus the second order Taylor approximation of the empirical risk.
+        correct: true
+        why: >-
+          Using a quadratic Taylor approximation of $\mathcal{R}_{\text{emp}}$ around its minimizer
+          $\hat{\boldsymbol{\theta}}$ gives $\tilde{\mathcal{R}}_{\text{reg}}(\boldsymbol{\theta}) =
+          \mathcal{R}_{\text{emp}}(\hat{\boldsymbol{\theta}}) + \frac{1}{2} (\boldsymbol{\theta} -
+          \hat{\boldsymbol{\theta}})^T \boldsymbol{H} (\boldsymbol{\theta} -
+          \hat{\boldsymbol{\theta}}) + \lambda \sum_j |\theta_j|$. For diagonal $\boldsymbol{H}$,
+          this further separates over the $\theta_j$.
+        slides:
+          - chunk: slides-regu-geom-l1
+            frame: 'L1-Regularization'
+
+      - text: >-
+          Early stopping aims to find the number of iterations where the minimum of the training
+          error is reached.
+        correct: false
+        why: >-
+          Training error typically keeps decreasing. Early stopping monitors the error on a
+          held-out validation set and stops when it stops decreasing (after some patience steps).
+        slides:
+          - chunk: slides-regu-early-stopping
+            frame: 'Early Stopping'
+
+      - text: >-
+          The main advantages of early stopping are the simplicity, effectivity and flexibility as it
+          can practically be applied to any model class and can be combined with other
+          regularization techniques.
+        correct: true
+        why: >-
+          Listed strengths: effective and simple, applicable to almost any (iteratively trained)
+          model without adjustment, combinable with other regularization methods. Weaknesses:
+          periodic validation, storing parameter copies, less data for training.
+        slides:
+          - chunk: slides-regu-early-stopping
+            frame: 'Early Stopping and $L2$'
