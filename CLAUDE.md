@@ -19,6 +19,9 @@ the slidemk build; this section is owned by this repo.
 - `exercises/<chapter>-quarto/` — Quarto exercises (`make` via `exercises/quarto.mk`).
   The target format for Quarto sheets is defined in `lecture_i2ml/EXERCISE_SPEC.md`; SL sheets partly predate it.
   Ask before converting or restructuring a sheet.
+- `quizzes/` — Particify quizzes: YAML source per chapter, generated import files per quiz set,
+  see `quizzes/README.md`. Edit only the YAML, then run `make` in `quizzes/`.
+  To rework a chapter's quiz, follow the skill `/quiz-review`.
 - `slides-pdf/`, `exercises-pdf/` — compiled PDFs, committed to git. Deck PDFs are
   `slides-pdf/<NN>-<chapter>/<NN>-<chapter>-<NN>-<topic>.pdf`: keep the chapter prefix (the course
   website downloads PDFs under their bare file name, so names from different chapters would collide).
