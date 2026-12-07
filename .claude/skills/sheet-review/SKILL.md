@@ -78,10 +78,12 @@ Then ask: "Apply all fixes, or only some?" Content changes always need confirmat
 - Keep diffs minimal; change only the included children and the wrappers themselves.
 - **Compile only the affected sheets, by target**, in `exercises/<chapter>/`:
   ```bash
-  make -B ic_<chapter>_<n>.pdf ic_sol_<chapter>_<n>.pdf   # plus other wrappers that include a changed child
+  make --always-make ic_<chapter>_<n>.pdf ic_sol_<chapter>_<n>.pdf   # in-class sheet + solution
+  make --always-make ex_<chapter>_<n>.pdf sol_<chapter>_<n>.pdf      # home exercise + solution
   ```
-  `-B` is needed: the Makefile only knows the wrapper as prerequisite, so after changing a child alone,
-  `make` would consider the PDF up to date.
+  Add every other wrapper that includes a changed child (step 1).
+  `--always-make` (short: `-B`) is needed because the Makefile only knows the wrapper `.Rnw` as prerequisite:
+  after changing a child alone, `make` would consider the PDF up to date and do nothing.
   Do **not** run plain `make` there: it deletes and rebuilds all PDFs of the chapter, copies all of them into
   `exercises-pdf/` (tracked), and deletes all `*.tex` in the folder.
 - Check the log for errors and undefined macros. Then `make texclean` removes intermediate files
