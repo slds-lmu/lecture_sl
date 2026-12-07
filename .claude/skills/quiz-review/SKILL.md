@@ -14,7 +14,8 @@ Repo content (YAML, README, commits) is English.
 
 1. Read `quizzes/README.md` (format, `make` targets, `anchor`, `reserve`, semester plans, migration table).
 2. Run `git status` and `git branch`; work on a feature branch, never on `main`.
-3. Ask which chapter (folder name in `slides/`) and whether there is a fresh Particify export.
+3. Ask which chapter (its folder name in `slides/` without the number, e.g. `regularization`) and whether there is
+   a fresh Particify export.
    Prefer a fresh export over the 2024 CSVs in `quizzes/` (they may be outdated).
 4. Ask how many statements the chapter should have in the end. Default: the current number.
 
@@ -27,9 +28,12 @@ Repo content (YAML, README, commits) is English.
 
 ## Step 2: Read the slides
 
-- Chunk order: `slides/<chapter>/chapter-order.tex` (comment lines do not count).
+- Chunk order: the deck numbers in `slides/<NN>-<chapter>/`; a chunk is the deck's path there without `.tex`,
+  e.g. `05-regularization/02-l2` (there is no `chapter-order.tex` since the slidemk migration).
   Section numbers on the I2ML website (https://slds-lmu.github.io/i2ml/) can differ in order; the timetable uses them.
-- Chunks not in `chapter-order.tex` are not taught; do not write statements on them.
+- Chunks that were in no `chapter-order.tex` before the slidemk migration are not taught; they come last in their
+  chapter: `03-information-theory/12-kl-ment`, `13-kl-ml`; `05-regularization/15-bias-var-ridge-deepdive` to
+  `18-l2-nonlin`; `08-boosting/13-lgm-ctbm`, `14-xgboost-deepdive`. Do not write statements on them.
 - Read every taught chunk (skip figure/layout lines). Collect frame titles and the key facts per frame.
   Frames with `\framebreak` span several pages: note a verbatim plain-text snippet per page for `anchor`.
 
