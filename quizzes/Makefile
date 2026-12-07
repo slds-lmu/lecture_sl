@@ -8,7 +8,7 @@ SOURCES   := $(wildcard */*.yml)
 SOLUTIONS := $(SOURCES:.yml=-solutions.md)
 SCHEDULES := $(wildcard schedule-*.yml)
 
-.PHONY: all sessions import new clean help
+.PHONY: all sessions import new coverage clean help
 
 all: $(SOLUTIONS) sessions
 
@@ -30,6 +30,11 @@ new:
 	@test -n "$(UNIT)" || { echo "Usage: make new UNIT=<chapter>"; exit 1; }
 	Rscript quiz.R new $(UNIT)/$(UNIT).yml
 
+# slide references per chunk of a chapter
+coverage:
+	@test -n "$(UNIT)" || { echo "Usage: make coverage UNIT=<chapter>"; exit 1; }
+	@Rscript quiz.R coverage $(UNIT)/$(UNIT).yml
+
 clean:
 	rm -f $(SOLUTIONS) sessions/*/*-particify.csv
 
@@ -39,4 +44,5 @@ help:
 	@echo "make sessions                             only (re)build sessions/ from schedule-*.yml"
 	@echo "make import EXPORT=<export.csv> UNIT=<chapter>   create <chapter>/<chapter>.yml from a Particify export"
 	@echo "make new UNIT=<chapter>                   create an empty template <chapter>/<chapter>.yml"
+	@echo "make coverage UNIT=<chapter>              slide references per chunk of a chapter"
 	@echo "make clean                                remove generated files"

@@ -14,6 +14,7 @@
 #   Rscript quiz.R import <particify-export.csv> <unit>/<unit>.yml
 #   Rscript quiz.R new    <unit>/<unit>.yml
 #   Rscript quiz.R sessions schedule-<semester>.yml
+#   Rscript quiz.R coverage <unit>/<unit>.yml     (slide references per chunk of the chapter)
 
 options(warn = 1L)
 suppressWarnings(library(yaml))
@@ -365,6 +366,30 @@ build_sessions = function(schedule_path) {
   }
 }
 
+# ---- Coverage: how often each slide chunk of the chapter is referenced -------------------------
+
+coverage = function(source) {
+  quiz = suppressWarnings(read_quiz(source))
+  unit = basename(dirname(source))
+  order_file = file.path(slides_dir, unit, "chapter-order.tex")
+  # chunk order as included in chapter-order.tex (\\includepdf{../../slides-pdf/<chunk>.pdf}), comments ignored
+  in_order = character(0L)
+  if (file.exists(order_file)) {
+    lines = readLines(order_file, warn = FALSE)
+    lines = lines[!grepl("^\\s*%", lines)]
+    in_order = unique(regmatches(lines, regexpr("slides-[A-Za-z0-9_-]+(?=\\.pdf)", lines, perl = TRUE)))
+  }
+  all_chunks = sub("\\.tex$", "", basename(Sys.glob(file.path(slides_dir, unit, "slides-*.tex"))))
+  chunks = c(in_order, setdiff(all_chunks, in_order))
+  refs = function(sts) unlist(lapply(sts, function(s) vapply(s$slides, `[[`, "", "chunk")))
+  used = refs(unlist(lapply(quiz$questions, `[[`, "statements"), recursive = FALSE))
+  reserve = refs(quiz$reserve)
+  for (ch in chunks) {
+    note = if (!ch %in% in_order) "  (not in chapter-order.tex)" else ""
+    message(sprintf("%-40s %3i in questions, %i in reserve%s", ch, sum(used == ch), sum(reserve == ch), note))
+  }
+}
+
 # ---- CLI -------------------------------------------------------------------------------------
 
 args = commandArgs(trailingOnly = TRUE)
@@ -376,7 +401,9 @@ if (length(args) == 2L && args[1] == "build") {
   new_quiz(args[2])
 } else if (length(args) == 2L && args[1] == "sessions") {
   build_sessions(args[2])
+} else if (length(args) == 2L && args[1] == "coverage") {
+  coverage(args[2])
 } else {
   stop("Usage: Rscript quiz.R build <unit>/<unit>.yml | import <export.csv> <unit>/<unit>.yml | ",
-    "new <unit>/<unit>.yml | sessions schedule-<semester>.yml", call. = FALSE)
+    "new <unit>/<unit>.yml | sessions schedule-<semester>.yml | coverage <unit>/<unit>.yml", call. = FALSE)
 }

@@ -30,6 +30,7 @@ Run in `quizzes/`:
 | `make -B` | force rebuild of everything |
 | `make import EXPORT=<export.csv> UNIT=<chapter>` | Particify export -> YAML skeleton (one-off, never overwrites) |
 | `make new UNIT=<chapter>` | empty YAML template (never overwrites) |
+| `make coverage UNIT=<chapter>` | slide references per chunk of a chapter (find uncovered slide sets) |
 | `make clean` | remove generated files |
 | `make help` | overview |
 
