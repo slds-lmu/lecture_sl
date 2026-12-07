@@ -1,4 +1,5 @@
-# Semester plan: which slide chunks are taught in which lecture session.
+# Semester plan: which slide chunks belong to which quiz set (usually one lecture session;
+# a set may span several sessions, e.g. a whole chapter).
 # `make` generates one Particify file per session in sessions/ws2627/, containing all questions whose
 # slide references are all covered once this session is over (i.e., assigned to the session of
 # their last referenced chunk). A question can override this with `session: <id>`.
@@ -73,20 +74,16 @@ sessions:
       - slides-cod-examples
       - slides-regu-intro
 
-  - id: 07-regu-1
-    date: 2026-11-27
-    topic: 'Regularization (Part 1), 15.2-15.6'
+  # regularization parts 1 + 2 (2026-11-27, 2026-12-11) as one quiz set, played in the linear SVM slot
+  - id: 07-regu
+    date: 2026-12-11
+    topic: 'Regularization (Parts 1 + 2), 15.2-15.14'
     chunks:
       - slides-regu-l2
       - slides-regu-l1
       - slides-regu-l1vsl2
       - slides-regu-enetlogreg
       - slides-regu-others
-
-  - id: 08-regu-2
-    date: 2026-12-11
-    topic: 'Regularization (Part 2), 15.7-15.14'
-    chunks:
       - slides-regu-nonlin
       - slides-regu-bayes
       - slides-regu-wd-vs-l2
@@ -96,7 +93,7 @@ sessions:
       - slides-regu-ridge-deepdive
       - slides-regu-lasso-deepdive
 
-  - id: 09-linear-svm
+  - id: 08-linear-svm
     date: 2026-12-11
     topic: 'Linear SVM, 16.1-16.5'
     chunks:
@@ -106,7 +103,7 @@ sessions:
       - slides-linsvm-erm
       - slides-linsvm-optimization
 
-  - id: 10-nonlinear-svm
+  - id: 09-nonlinear-svm
     date: 2027-01-08
     topic: 'Non-linear SVM, 17.1-17.6'
     chunks:
@@ -117,7 +114,7 @@ sessions:
       - slides-nonlinsvm-kernel-rbf
       - slides-nonlinsvm-modelsel
 
-  - id: 11-boosting-1
+  - id: 10-boosting-1
     date: 2027-01-15
     topic: 'Boosting (Part 1), 18.1-18.5'
     chunks:
@@ -127,7 +124,7 @@ sessions:
       - slides-boosting-gbm-regularization
       - slides-boosting-gbm-classification
 
-  - id: 12-boosting-2
+  - id: 11-boosting-2
     date: 2027-01-15
     topic: 'Boosting (Part 2), 18.6-18.12'
     chunks:
@@ -139,7 +136,7 @@ sessions:
       - slides-boosting-cwb-glm
       - slides-boosting-cwb-advanced
 
-  - id: 13-gp-1
+  - id: 12-gp-1
     date: 2027-01-29
     topic: 'Gaussian Processes (Part 1), 19.1-19.3'
     chunks:
@@ -147,7 +144,7 @@ sessions:
       - slides-gp-basic
       - slides-gp-covariance
 
-  - id: 14-gp-2
+  - id: 13-gp-2
     date: 2027-01-29
     topic: 'Gaussian Processes (Part 2) + Q&A, 19.4-19.5'
     chunks:

@@ -1,14 +1,12 @@
 # Used in: quizzes/Makefile
 #
 # Quiz sources live in one YAML file per unit (<unit>/<unit>.yml). This script
-#   - build:  converts a YAML source into
-#             <unit>-particify.csv (import file for Particify: TSV, UTF-16 LE with BOM) and
-#             <unit>-solutions.md  (human-readable solution sheet)
+#   - build:  validates a YAML source and writes <unit>-solutions.md (human-readable solution sheet)
 #   - import: converts a Particify export into a YAML skeleton (one-off migration;
 #             `why` and `slides` are left empty)
 #   - new:    creates an empty YAML template for a new unit
-#   - sessions: splits all units into one Particify file per lecture session, following a
-#             semester plan schedule-<semester>.yml; output goes to sessions/<semester>/
+#   - sessions: splits all units into one Particify import file per session (TSV, UTF-16 LE with
+#             BOM), following a semester plan schedule-<semester>.yml; output: sessions/<semester>/
 # import and new never overwrite an existing YAML source.
 #
 # Usage (working directory: quizzes/; <unit> = chapter folder name in slides/):
@@ -155,9 +153,8 @@ write_solutions = function(quiz, path, source) {
 build = function(source) {
   quiz = read_quiz(source)
   stem = sub("\\.ya?ml$", "", source)
-  write_particify(quiz, paste0(stem, "-particify.csv"))
   write_solutions(quiz, paste0(stem, "-solutions.md"), source)
-  message("Built ", stem, "-particify.csv and ", stem, "-solutions.md")
+  message("Built ", stem, "-solutions.md")
 }
 
 # ---- Import a Particify export into a YAML skeleton -------------------------------------------
