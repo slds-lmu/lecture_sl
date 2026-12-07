@@ -13,7 +13,7 @@ The Particify import files and solution sheets are generated from the YAML.
 ```
 quizzes/
   Makefile, quiz.R                              # tooling
-  <chapter>/<chapter>.yml                       # SOURCE: one file per chapter (folder name as in slides/)
+  <chapter>/<chapter>.yml                       # SOURCE: one file per chapter (as in slides/<NN>-<chapter>/)
   <chapter>/<chapter>-solutions.md              # generated: solution sheet per chapter
   schedule-<semester>.yml                       # semester plan: slide chunks -> quiz sets
   sessions/<semester>/<nn-set>-particify.csv    # generated: Particify import file, one per quiz set
@@ -57,7 +57,7 @@ questions:
           $\lambda \geq 0$ has no special value at 1. The higher $\lambda$, the more complexity is
           penalized.
         slides:
-          - chunk: slides-regu-intro        # .tex file name in slides/<chapter>/, without extension
+          - chunk: 05-regularization/01-intro   # deck path in slides/, without .tex
             frame: 'Regularized Empirical Risk Minimization'   # frame title (part of it is enough)
             anchor: 'is usually selected via CV'               # optional: verbatim snippet from the slide
 ```
@@ -87,8 +87,8 @@ sessions:
     date: 2026-12-11
     topic: 'Regularization (Parts 1 + 2), 15.2-15.14'
     chunks:
-      - slides-regu-l2
-      - slides-regu-l1
+      - 05-regularization/02-l2
+      - 05-regularization/03-l1
       # ...
 ```
 
@@ -98,7 +98,7 @@ sessions:
 - **Override:** `session: <id>` on a question
 - A set may span several lecture sessions (e.g., a whole chapter); each chunk may appear in only one set
 - Section numbers in `topic` refer to the [I2ML website](https://slds-lmu.github.io/i2ml/);
-  its order may differ from `chapter-order.tex` (e.g., Gaussian processes)
+  its order may differ from the deck numbers in `slides/` (e.g., Gaussian processes)
 
 ## Workflows
 
