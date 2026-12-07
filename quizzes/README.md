@@ -121,6 +121,28 @@ unknown or duplicate chunks in a semester plan). It warns about:
 - a slide chunk or frame title that cannot be found in `slides/`
 - questions that belong to no quiz set (chunk missing from the plan, or no slide references)
 
+## Migration status (remove this section when done)
+
+The `SL*-*.csv` files directly in `quizzes/` are Particify exports from 2024, not yet migrated.
+They may be outdated; prefer a fresh export from Particify. Chapter numbers in the file names are outdated.
+
+| Legacy file | Target chapter |
+|---|---|
+| `SL-IC-chapter11-regression.csv` | `advriskmin` |
+| `SL_IC-chapter11-Classification-MLEvsRmin.csv` | `advriskmin` |
+| `SL_IC-chapter12-Multiclass.csv` | `multiclass` |
+| `SL_IC-chapter13-infotheory.csv` | `information-theory` |
+| `SL_IC-chapter14-COD.csv` | `cod` |
+| `SL_IC-chapter16-regularization.csv` | `regularization` (done, from a 2026 export; file can be deleted) |
+| `SL_IC-chapter17-linearSVM.csv` | `linear-svm` |
+| `SL_IC-chapter18-nonlinearSVM.csv` | `nonlinear-svm` |
+| `SL_IC-chapter20-adaboost.csv`, `SL_IC-chapter20-gradientboosting.csv` | `boosting` |
+| `SL-IC-previous-background.csv` | none (survey questions, out of scope) |
+
+Two exports for one chapter (advriskmin, boosting): `make import` refuses to overwrite,
+so import the second one elsewhere, e.g. `Rscript quiz.R import <export.csv> /tmp/boosting/boosting.yml`,
+and copy its questions into the chapter YAML.
+
 ## Particify file format
 
 For reference, as exported by Particify (2026): tab-separated despite the `.csv` extension,
