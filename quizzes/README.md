@@ -66,6 +66,8 @@ questions:
 - Statement texts must be unique within a question (Particify matches correct answers by text)
 - Reference slides by chunk and frame title, not by page number (page numbers change)
 - YAML comments (`# REVIEW: ...`) are fine for open points; they do not show up anywhere else
+- Optional top-level `reserve:` list of spare statements (same fields as above): validated and listed in the
+  solution sheet, but never sent to Particify. To use one, move it into a question
 
 ## Quiz sets and semester plans
 

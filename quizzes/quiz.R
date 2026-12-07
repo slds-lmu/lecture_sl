@@ -48,6 +48,24 @@ find_chunk = function(chunk) Sys.glob(file.path(slides_dir, "*", paste0(chunk, "
 is_flag = function(x) is.logical(x) && length(x) == 1L && !is.na(x)
 is_string = function(x) is.character(x) && length(x) == 1L && !is.na(x)
 
+check_statement = function(s, where) {
+  if (!is_string(s$text)) fail(where, "`text` missing")
+  if (grepl("\n", s$text, fixed = TRUE)) fail(where, "`text` must not contain line breaks (use `>-`)")
+  if (!is_flag(s$correct)) fail(where, "`correct` must be true or false")
+  if (is.null(s$why)) s$why = ""
+  if (!nzchar(s$why)) warning(where, ": `why` is empty", call. = FALSE)
+  if (length(s$slides) == 0L) warning(where, ": `slides` is empty", call. = FALSE)
+  for (ref in s$slides) {
+    tex = find_chunk(ref$chunk)
+    if (length(tex) == 0L) {
+      warning(where, ": slide chunk `", ref$chunk, "` not found", call. = FALSE)
+    } else if (!is.null(ref$frame) && !any(grepl(ref$frame, readLines(tex[1], warn = FALSE), fixed = TRUE))) {
+      warning(where, ": frame `", ref$frame, "` not found in ", ref$chunk, call. = FALSE)
+    }
+  }
+  s
+}
+
 read_quiz = function(path) {
   quiz = read_yaml(path)
   if (!is_string(quiz$title)) fail(path, "`title` missing")
@@ -63,23 +81,7 @@ read_quiz = function(path) {
     if (length(q$statements) < 2L) fail(where, "needs at least 2 statements")
 
     q$statements = lapply(seq_along(q$statements), function(j) {
-      s = q$statements[[j]]
-      where_s = sprintf("%s, statement %i", where, j)
-      if (!is_string(s$text)) fail(where_s, "`text` missing")
-      if (grepl("\n", s$text, fixed = TRUE)) fail(where_s, "`text` must not contain line breaks (use `>-`)")
-      if (!is_flag(s$correct)) fail(where_s, "`correct` must be true or false")
-      if (is.null(s$why)) s$why = ""
-      if (!nzchar(s$why)) warning(where_s, ": `why` is empty", call. = FALSE)
-      if (length(s$slides) == 0L) warning(where_s, ": `slides` is empty", call. = FALSE)
-      for (ref in s$slides) {
-        tex = find_chunk(ref$chunk)
-        if (length(tex) == 0L) {
-          warning(where_s, ": slide chunk `", ref$chunk, "` not found", call. = FALSE)
-        } else if (!is.null(ref$frame) && !any(grepl(ref$frame, readLines(tex[1], warn = FALSE), fixed = TRUE))) {
-          warning(where_s, ": frame `", ref$frame, "` not found in ", ref$chunk, call. = FALSE)
-        }
-      }
-      s
+      check_statement(q$statements[[j]], sprintf("%s, statement %i", where, j))
     })
 
     texts = vapply(q$statements, `[[`, "", "text")
@@ -87,6 +89,11 @@ read_quiz = function(path) {
     n_correct = sum(vapply(q$statements, `[[`, TRUE, "correct"))
     if (!q$multiple && n_correct != 1L) fail(where, "single-choice question needs exactly one correct statement")
     q
+  })
+
+  # optional pool of spare statements: validated and listed in the solution sheet, never sent to Particify
+  quiz$reserve = lapply(seq_along(quiz$reserve), function(j) {
+    check_statement(quiz$reserve[[j]], sprintf("%s, reserve statement %i", path, j))
   })
   quiz
 }
@@ -120,6 +127,19 @@ format_slide_ref = function(ref) {
   if (is.null(ref$frame)) link else sprintf("%s, frame \u201c%s\u201d", link, ref$frame)
 }
 
+format_statement = function(s, label) {
+  verdict = if (s$correct) "true \u2705" else "false \u274c"
+  slides = if (length(s$slides) == 0L) "_(missing)_" else paste(vapply(s$slides, format_slide_ref, ""), collapse = "; ")
+  c("",
+    sprintf("### %s: %s", label, verdict),
+    "",
+    s$text,
+    "",
+    sprintf("**Why:** %s", if (nzchar(s$why)) s$why else "_(missing)_"),
+    "",
+    sprintf("**Slides:** %s", slides))
+}
+
 write_solutions = function(quiz, path, source) {
   lines = c(
     sprintf("# %s: solutions", quiz$title),
@@ -130,22 +150,11 @@ write_solutions = function(quiz, path, source) {
     q = quiz$questions[[i]]
     lines = c(lines, "", sprintf("## Question %i: %s", i, q$body))
     if (nzchar(q$additional_text)) lines = c(lines, "", q$additional_text)
-    for (j in seq_along(q$statements)) {
-      s = q$statements[[j]]
-      verdict = if (s$correct) "true ✅" else "false ❌"
-      slides = if (length(s$slides) == 0L) "_(missing)_" else
-        paste(vapply(s$slides, format_slide_ref, ""), collapse = "; ")
-      lines = c(lines,
-        "",
-        sprintf("### %i.%i: %s", i, j, verdict),
-        "",
-        s$text,
-        "",
-        sprintf("**Why:** %s", if (nzchar(s$why)) s$why else "_(missing)_"),
-        "",
-        sprintf("**Slides:** %s", slides)
-      )
-    }
+    for (j in seq_along(q$statements)) lines = c(lines, format_statement(q$statements[[j]], sprintf("%i.%i", i, j)))
+  }
+  if (length(quiz$reserve) > 0L) {
+    lines = c(lines, "", "## Reserve (not used in Particify)")
+    for (j in seq_along(quiz$reserve)) lines = c(lines, format_statement(quiz$reserve[[j]], sprintf("R%i", j)))
   }
   writeLines(lines, path, useBytes = TRUE)
 }
