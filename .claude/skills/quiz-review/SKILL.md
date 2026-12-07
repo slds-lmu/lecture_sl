@@ -39,7 +39,8 @@ For each statement decide: keep, rephrase, replace, or drop. Criteria:
 
 - **Not (or no longer) in the slides: drop directly**, no discussion needed (e.g., only in `attic/`)
 - Truth value correct and unambiguous under the slides' definitions? Ambiguous statements are replaced, not patched
-- Instructive? Pure lists, definitions without insight, and distractors that only work by confusing symbols are weak
+- Instructive? Pure lists, definitions without insight, formula recall, and distractors that only work by
+  confusing symbols are weak
 - Is the `why` precise, and do the slide references (chunk, frame, anchor) point to the right page?
 
 Report to the user as a compact table (statement | verdict | reason).
@@ -50,9 +51,14 @@ Report to the user as a compact table (statement | verdict | reason).
   `body: 'Which statements are true?'`
 - **Ordered by slide occurrence**, across and within questions; a YAML comment per question names the topic
   and section numbers, e.g. `# weight decay, early stopping (15.9-15.12)`
-- Roughly balanced true/false over the chapter (the pattern within a question follows the slide order)
+- True/false balance does not matter; only avoid questions whose statements are all true or all false.
+  Never flip a statement just to balance (the pattern within a question follows the slide order)
 - Cover every taught chunk if reasonable; optional deep dives may be skipped
 - Level: like the existing quizzes (conceptual, about one reasoning step, no long calculations)
+- **Instructive first**: answering a statement should test or build understanding (why something holds,
+  how two concepts connect, what a common misconception gets wrong), not recall of details one would
+  look up in the slides anyway (exact formulas, constants, names). Put the formula in the `why`, not the
+  `text`, unless the statement is about the formula's meaning
 
 Good statement patterns:
 - swapped roles (e.g., lasso/ridge behavior for correlated features exchanged)
