@@ -59,12 +59,26 @@ check_statement = function(s, where) {
     tex = find_chunk(ref$chunk)
     if (length(tex) == 0L) {
       warning(where, ": slide chunk `", ref$chunk, "` not found", call. = FALSE)
-    } else if (!is.null(ref$frame) && !any(grepl(ref$frame, readLines(tex[1], warn = FALSE), fixed = TRUE))) {
+      next
+    }
+    src = read_tex(tex[1])
+    if (!is.null(ref$frame) && !grepl(ref$frame, src, fixed = TRUE)) {
       warning(where, ": frame `", ref$frame, "` not found in ", ref$chunk, call. = FALSE)
+    }
+    if (!is.null(ref$anchor) && !grepl(squish(ref$anchor), src, fixed = TRUE)) {
+      warning(where, ": anchor `", ref$anchor, "` not found in ", ref$chunk, call. = FALSE)
     }
   }
   s
 }
+
+# slide source without comment lines, whitespace normalized (anchors may span line breaks)
+read_tex = function(path) {
+  lines = readLines(path, warn = FALSE)
+  squish(paste(lines[!grepl("^\\s*%", lines)], collapse = " "))
+}
+
+squish = function(x) gsub("\\s+", " ", trimws(x))
 
 read_quiz = function(path) {
   quiz = read_yaml(path)
@@ -123,8 +137,10 @@ write_particify = function(quiz, path) {
 }
 
 format_slide_ref = function(ref) {
-  link = sprintf("[%s](%s)", ref$chunk, file.path(slides_pdf_dir, paste0(ref$chunk, ".pdf")))
-  if (is.null(ref$frame)) link else sprintf("%s, frame \u201c%s\u201d", link, ref$frame)
+  out = sprintf("[%s](%s)", ref$chunk, file.path(slides_pdf_dir, paste0(ref$chunk, ".pdf")))
+  if (!is.null(ref$frame)) out = sprintf("%s, frame \u201c%s\u201d", out, ref$frame)
+  if (!is.null(ref$anchor)) out = sprintf("%s: \u201c\u2026%s\u2026\u201d", out, squish(ref$anchor))
+  out
 }
 
 format_statement = function(s, label) {
@@ -186,7 +202,6 @@ check_new_target = function(target) {
 }
 
 # whitespace is normalized (double spaces, line ends) so the YAML can be wrapped safely
-squish = function(x) gsub("\\s+", " ", trimws(x))
 split_options = function(x) squish(strsplit(x, "\n", fixed = TRUE)[[1]])
 
 import_particify = function(export, target) {

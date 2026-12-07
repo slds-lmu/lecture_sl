@@ -56,6 +56,7 @@ questions:
         slides:
           - chunk: slides-regu-intro        # .tex file name in slides/<chapter>/, without extension
             frame: 'Regularized Empirical Risk Minimization'   # frame title (part of it is enough)
+            anchor: 'is usually selected via CV'               # optional: verbatim snippet from the slide
 ```
 
 - `text` is what students see in Particify; `why` and `slides` go to the solution sheet
@@ -64,7 +65,9 @@ questions:
 - Use `>-` for longer texts: no quoting or escaping needed, line breaks are joined with spaces
 - `correct` must be `true` or `false`
 - Statement texts must be unique within a question (Particify matches correct answers by text)
-- Reference slides by chunk and frame title, not by page number (page numbers change)
+- Reference slides by chunk and frame title, not by page number (page numbers change).
+  Many frames span several pages (`\framebreak`); then add an `anchor`: a few words copied verbatim from the
+  `.tex` source of the intended page (plain text works best). `make` warns if it is not found (comments ignored)
 - YAML comments (`# REVIEW: ...`) are fine for open points; they do not show up anywhere else
 - Optional top-level `reserve:` list of spare statements (same fields as above): validated and listed in the
   solution sheet, but never sent to Particify. To use one, move it into a question
