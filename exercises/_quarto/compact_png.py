@@ -1,9 +1,9 @@
-# nbconvert config: stores the PNG figures of a notebook as compact 256-color PNGs.
-# Dithering keeps gradients smooth, so the figures look the same while notebooks and the
-# HTML sheets that embed them get much smaller. Figures with real transparency are kept.
-# Run from the chapter folder, when executing a notebook:
-#   jupyter nbconvert --to notebook --execute --inplace --config ../_quarto/compact_png.py sol_<sheet>_py.ipynb
-# or without --execute to compact a notebook that was saved from Jupyter or VS Code.
+# nbconvert config of `make notebooks` (quarto.mk): stores the PNG figures of a notebook as
+# compact 256-color PNGs. Dithering keeps gradients smooth, so the figures look the same while
+# the notebooks and the HTML and PDF sheets that embed them get much smaller. A transparent
+# background is filled white. Needs Pillow in the Python environment of Jupyter.
+# For a notebook saved from Jupyter or VS Code, without running it again (chapter folder):
+#   jupyter nbconvert --to notebook --inplace --config ../_quarto/compact_png.py <notebook>
 import base64
 import io
 
@@ -13,9 +13,12 @@ from PIL import Image
 
 def compact_png(png):
     im = Image.open(io.BytesIO(png))
-    if im.mode not in ("RGB", "RGBA") or (im.mode == "RGBA" and im.getextrema()[3][0] < 255):
-        return png  # already a palette image, or uses real transparency
-    rgb = im.convert("RGB")
+    if im.mode not in ("RGB", "RGBA"):
+        return png  # already a palette image
+    # transparency (IRkernel draws on a transparent background) is flattened onto white,
+    # the page colour of the sheets (light theme only, white PDF pages): no visible change
+    rgb = Image.new("RGB", im.size, "white")
+    rgb.paste(im, mask=im.getchannel("A") if im.mode == "RGBA" else None)
     palette = rgb.quantize(256, method=Image.Quantize.FASTOCTREE)
     buf = io.BytesIO()
     # keep the dpi: LaTeX uses it to size the figure in the PDF sheets

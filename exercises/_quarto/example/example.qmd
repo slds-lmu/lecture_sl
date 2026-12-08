@@ -1,29 +1,26 @@
 ---
 title: "Exercise [N] -- [Topic]"
-{{#code}}
 notebook-view:
-  - notebook: sol_{{sheet}}_R.ipynb
+  - notebook: sol_example_R.ipynb
     title: "Solutions for R"
-    url: "https://github.com/slds-lmu/{{repo}}/blob/{{branch}}/exercises/{{chapter}}/sol_{{sheet}}_R.ipynb"
-  - notebook: sol_{{sheet}}_py.ipynb
+    url: "https://github.com/slds-lmu/lecture_example/blob/main/exercises/example/sol_example_R.ipynb"
+  - notebook: sol_example_py.ipynb
     title: "Solutions for Python"
-    url: "https://github.com/slds-lmu/{{repo}}/blob/{{branch}}/exercises/{{chapter}}/sol_{{sheet}}_py.ipynb"
-{{/code}}
+    url: "https://github.com/slds-lmu/lecture_example/blob/main/exercises/example/sol_example_py.ipynb"
 ---
 
 {{< include /_quarto/header.qmd >}}
 
-{{#code}}
 ::: {.hint label="Hint: Useful libraries"}
 ::: {.panel-tabset group="language"}
 ### R
-{{< embed sol_{{sheet}}_R.ipynb#import echo=true >}}
+{{< embed sol_example_R.ipynb#import echo=true >}}
+
 ### Python
-{{< embed sol_{{sheet}}_py.ipynb#import echo=true >}}
+{{< embed sol_example_py.ipynb#import echo=true >}}
 :::
 :::
 
-{{/code}}
 ## Exercise 1: [Title]
 
 ::: {.callout-note title="Learning goals" icon=false}
@@ -45,35 +42,30 @@ b) [Task with a hint. Continuation paragraphs are indented 3 spaces.]
    [Hint text.]
    :::
 
-{{#code}}
 ::: {.indent}
 ::: {.panel-tabset group="language"}
 ### R
-{{< embed sol_{{sheet}}_R.ipynb#data echo=true >}}
+{{< embed sol_example_R.ipynb#data echo=true >}}
+
 ### Python
-{{< embed sol_{{sheet}}_py.ipynb#data echo=true >}}
+{{< embed sol_example_py.ipynb#data echo=true >}}
 :::
 :::
 
-{{/code}}
 ::: {.sol}
-{{#code}}
 [Text that applies to both languages.]
 
 ::: {.panel-tabset group="language"}
 ### R
 [What the cell does.]
-{{< embed sol_{{sheet}}_R.ipynb#mean echo=true >}}
+{{< embed sol_example_R.ipynb#mean echo=true >}}
+
 ### Python
 [What the cell does.]
-{{< embed sol_{{sheet}}_py.ipynb#mean echo=true >}}
+{{< embed sol_example_py.ipynb#mean echo=true >}}
 :::
 
 [Interpretation of the results, valid for both languages.]
-{{/code}}
-{{^code}}
-[Solution.]
-{{/code}}
 :::
 
 c) [Task with sub-items:]

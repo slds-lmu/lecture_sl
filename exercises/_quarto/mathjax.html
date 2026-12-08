@@ -1,0 +1,110 @@
+<script>
+// Options of MathJax 4 (its version is set in _quarto.yml, html-math-method).
+// MathJax reads them when it loads, so this runs before it (include-in-header);
+// the check keeps a MathJax that is already loaded.
+if (!(window.MathJax && window.MathJax.version)) {
+  window.MathJax = {
+    output: {
+      // displayed formulas at their natural width; fitMath() below fits the
+      // ones wider than the text column
+      displayOverflow: "overflow",
+      // where fitMath() lets MathJax break a formula: at 95% of the column, as
+      // MathJax's estimate of a width can be a few pixels short (\text{}, large
+      // brackets), which would add a scroll bar for a few pixels
+      linebreaks: { width: "95%" }
+    },
+    startup: {
+      ready() {
+        MathJax.startup.defaultReady();
+        // Quarto typesets the math of hover popups (cross-references,
+        // footnotes) with MathJax.typeset(), which fails in MathJax 4 when
+        // font data still has to be loaded; the asynchronous call waits for it
+        const typesetPromise = MathJax.typesetPromise;
+        MathJax.typeset = (elements) => { typesetPromise(elements); };
+      },
+      pageReady() {
+        return MathJax.startup.defaultPageReady().then(() => fitMath(document.body));
+      }
+    }
+  };
+}
+
+// A displayed formula wider than the text column:
+// - up to a quarter wider: drawn smaller, to fit. A line break would split it
+//   at the first relation that comes, e.g. after "{f" in {f : ...} (":" is a
+//   relation in TeX);
+// - wider: broken across lines, except on a phone (600 px or less), where it
+//   would be broken inside its fractions: there it scrolls sideways (theme.scss).
+// Measured once the page is typeset, and again when a solution or hint opens
+// (some browsers don't lay out a closed one, so its formulas have no width
+// yet), when a tab is shown and when the window width changes.
+const FIT_MIN_SCALE = 0.8;
+
+function fitMath(root) {
+  const mj = window.MathJax;
+  if (!(mj && mj.startup && mj.startup.document)) {
+    return;
+  }
+  const doc = mj.startup.document;
+  const wide = [];
+  for (const item of doc.getMathItemsWithin(root)) {
+    const c = item.typesetRoot;
+    if (!item.display || !c || !c.isConnected) {
+      continue;
+    }
+    if (c.dataset.fitSize === undefined) {
+      c.dataset.fitSize = c.style.fontSize;  // MathJax's own size (e.g. "114.7%"), or ""
+    }
+    c.style.fontSize = c.dataset.fitSize;    // undo an earlier fit
+    const room = c.clientWidth;
+    const width = c.scrollWidth;
+    if (room === 0 || width <= room + 1) {
+      continue;  // not laid out (closed solution, hidden tab), or fits
+    }
+    const scale = room / width;
+    if (scale >= FIT_MIN_SCALE) {
+      c.style.fontSize = (parseFloat(c.dataset.fitSize) || 100) * scale * 0.99 + "%";
+    } else if (window.innerWidth > 600) {
+      wide.push(item);
+    }
+  }
+  if (wide.length > 0) {
+    breakMath(doc, wide);
+  }
+}
+
+// typesets the formulas again, from their TeX source, with line breaking
+function breakMath(doc, items) {
+  const options = doc.outputJax.options;
+  const parents = items.map((item) => item.typesetRoot.parentNode);
+  items.forEach((item) => {
+    item.removeFromDocument(true);
+    doc.math.remove(item);
+  });
+  options.displayOverflow = "linebreak";
+  window.MathJax.typesetPromise(parents).finally(() => {
+    options.displayOverflow = "overflow";
+  });
+}
+
+// toggle doesn't bubble: caught on its way down
+document.addEventListener("toggle", (event) => {
+  if (event.target.open) {
+    fitMath(event.target);
+  }
+}, true);
+
+document.addEventListener("shown.bs.tab", () => fitMath(document.body));
+
+let fitWidth = window.innerWidth;
+let fitTimer;
+window.addEventListener("resize", () => {
+  clearTimeout(fitTimer);
+  fitTimer = setTimeout(() => {
+    if (window.innerWidth !== fitWidth) {
+      fitWidth = window.innerWidth;
+      fitMath(document.body);
+    }
+  }, 300);
+});
+</script>

@@ -5,6 +5,12 @@
 # exercise-only HTML from `make exhtml` (not committed)
 *_ex.html
 
+# what a failed or interrupted render leaves in a chapter (make clean deletes it)
+/*/*_files/
+/*/*-preview.html
+/*/*.out.ipynb
+/*/*.rmarkdown
+
 # Re-include what the root .gitignore of lectures synced with lecture_service
 # ignores (exercises/*/*.tex, exercises/*/*.pdf) but the sheets need: the LaTeX
 # preamble of the template and the committed PDFs of every sheet
