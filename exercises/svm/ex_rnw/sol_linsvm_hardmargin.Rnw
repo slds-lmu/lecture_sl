@@ -82,10 +82,21 @@ plot_svm = function(X, y, theta, theta_0, gamma_start, theta_start, xlim, ylim) 
             xlim = c(0, 7.5), ylim = c(0, 7.5))
           @
 
+          A counterclockwise rotation by angle $\alpha$ about the origin maps $\xv$ to $\bm{R} \xv$ with
+          $$
+          \bm{R} = \mat{\cos \alpha & -\sin \alpha \\ \sin \alpha & \cos \alpha}
+          = \frac{1}{\sqrt{2}} \mat{1 & -1 \\ 1 & 1} \quad \text{for } \alpha = \pi / 4
+          $$
+          The support vectors are the rotated points
+          $$
+          \bm{R} (4, 1)^T = \frac{1}{\sqrt{2}} (4 - 1, 4 + 1)^T = \frac{1}{\sqrt{2}} (3, 5)^T
+          \quad \text{and} \quad
+          \bm{R} (6, 1)^T = \frac{1}{\sqrt{2}} (6 - 1, 6 + 1)^T = \frac{1}{\sqrt{2}} (5, 7)^T
+          $$
           A rotation preserves distances, so $\gamma = 1$ and $||\thetav|| = 1$ remain the same.
-          $\thetav$ is rotated as well: $\thetav = \frac{1}{\sqrt{2}} (1, 1)^T$.
-          $\theta_0 = -5$ remains the same, since rotating both $\thetav$ and $\xv$ leaves $\thetav^T \xv$ unchanged.
-          The support vectors are the rotated points $\frac{1}{\sqrt{2}} (3, 5)^T$ and $\frac{1}{\sqrt{2}} (5, 7)^T$.
+          $\thetav$ is rotated as well: $\bm{R} (1, 0)^T = \frac{1}{\sqrt{2}} (1, 1)^T$.
+          $\theta_0 = -5$ remains the same, since rotating both $\thetav$ and $\xv$ leaves $\thetav^T \xv$ unchanged:
+          $(\bm{R} \thetav)^T \bm{R} \xv = \thetav^T \bm{R}^T \bm{R} \xv = \thetav^T \xv$, as $\bm{R}^T \bm{R} = \id$.
 
           \item
 
