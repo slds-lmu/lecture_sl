@@ -5,24 +5,25 @@ description: Review and fix an exercise or in-class sheet (Rnw) in an SLDS lectu
 
 # Review an exercise / in-class sheet
 
-Input: chapter and sheet, e.g. `information-theory ic 1` or a path like `exercises/information-theory/ic_information_theory_1.Rnw`.
+Input: chapter and sheet, e.g. `information-theory ic 1` or a path like `exercises/information-theory-tex/ic_information_theory_1.Rnw`.
 If unclear which sheet (ex vs. ic, number), ask.
 
-Scope: **Rnw sheets only.** Quarto sheets (`exercises/<chapter>-quarto/`) are out of scope; if the user asks for one,
-say so and ask how to proceed (target format: `lecture_i2ml/EXERCISE_SPEC.md`).
+Scope: **Rnw sheets only** (in `exercises/<chapter>-tex/`). Quarto sheets (`exercises/<chapter>/*.qmd`, older ones in
+`exercises/<chapter>-quarto/`) are out of scope; if the user asks for one, say so and ask how to proceed
+(target format: `exercises/README.md`).
 For home exercises (`ex_`/`sol_`), several chapters also have a Quarto version: ask which version is currently
 handed out before reviewing the Rnw one.
 
 ## 1. Locate all files
 
-- Wrapper files live in `exercises/<chapter>/`: `ic_<chapter>_<n>.Rnw` (task), `ic_sol_<chapter>_<n>.Rnw` (solution),
+- Wrapper files live in `exercises/<chapter>-tex/`: `ic_<chapter>_<n>.Rnw` (task), `ic_sol_<chapter>_<n>.Rnw` (solution),
   analogously `ex_<chapter>_<n>.Rnw` / `sol_<chapter>_<n>.Rnw`.
-- Wrappers only include children via `<<child="ex_rnw/...Rnw">>=`. The actual content is in `exercises/<chapter>/ex_rnw/`.
+- Wrappers only include children via `<<child="ex_rnw/...Rnw">>=`. The actual content is in `exercises/<chapter>-tex/ex_rnw/`.
   Child names do not follow the wrapper type (IC sheets often include `ex_*` children).
 - Review and edit **only the children that the wrapper(s) under review actually include**. Similarly named files in
   `ex_rnw/` (e.g. an `ex_` variant of an included `ic_` child) are out of scope; do not compare, edit, or report on them.
 - **Shared children:** for every included child, find all wrappers that include it
-  (`grep -l 'child="ex_rnw/<child>.Rnw"' exercises/<chapter>/*.Rnw`), including `collection_<chapter>.Rnw`.
+  (`grep -l 'child="ex_rnw/<child>.Rnw"' exercises/<chapter>-tex/*.Rnw`), including `collection_<chapter>.Rnw`.
   A change to the child changes all of these sheets: list them in the report and compile them in step 6.
 - Collect the slides the sheet relies on: `slides/<chapter>/slides-*.tex` (use `chapter-order.tex` and the topic to
   pick the relevant chunks).
@@ -76,7 +77,7 @@ Then ask: "Apply all fixes, or only some?" Content changes always need confirmat
 
 - Work on a new branch (e.g. `review-ic-<chapter>-<n>`); never on `main`.
 - Keep diffs minimal; change only the included children and the wrappers themselves.
-- **Compile only the affected sheets, by target**, in `exercises/<chapter>/`:
+- **Compile only the affected sheets, by target**, in `exercises/<chapter>-tex/`:
   ```bash
   make --always-make ic_<chapter>_<n>.pdf ic_sol_<chapter>_<n>.pdf   # in-class sheet + solution
   make --always-make ex_<chapter>_<n>.pdf sol_<chapter>_<n>.pdf      # home exercise + solution

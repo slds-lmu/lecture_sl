@@ -1,0 +1,22 @@
+::: {.content-hidden when-format="pdf"}
+::: {.hidden}
+<!-- Math macros of the sheets: latex-math's combined.qmd (generated from its .tex
+files), read by Pandoc as raw TeX and applied to every formula, in the HTML and the
+PDF. The definitions themselves would also reach the LaTeX output, so they must stay
+in this block, which is hidden in the PDF. (combined.qmd starts and ends with a stray
+$$; its blank lines keep that from turning the definitions into math.)
+The lines below map commands that sheets write in their own formulas (\bm, and
+\mathds as in the slides): combined.qmd only maps its own uses, and neither MathJax
+nor Quarto's LaTeX template knows these commands; and \hdots, which latex-math uses
+(\yvec) and MathJax doesn't know (filters.lua stops on other such commands).
+The toolbar of the HTML is not part of this file: _quarto/toolbar.html (_quarto.yml). -->
+
+%%% START: additionally to latex-math, we need this
+\renewcommand{\bm}{\boldsymbol}
+\renewcommand{\mathds}{\mathbb}
+\newcommand{\hdots}{\ldots}
+%%% END
+
+{{< include /../latex-math/combined.qmd >}}
+:::
+:::

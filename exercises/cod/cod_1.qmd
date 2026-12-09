@@ -1,0 +1,273 @@
+---
+title: "Exercise 7 -- Curse of Dimensionality"
+notebook-view:
+  - notebook: sol_cod_1_R.ipynb
+    title: "Solutions for R"
+    url: "https://github.com/slds-lmu/lecture_sl/blob/main/exercises/cod/sol_cod_1_R.ipynb"
+  - notebook: sol_cod_1_py.ipynb
+    title: "Solutions for Python"
+    url: "https://github.com/slds-lmu/lecture_sl/blob/main/exercises/cod/sol_cod_1_py.ipynb"
+---
+
+{{< include /_quarto/header.qmd >}}
+
+::: {.hint label="Hint: Useful libraries"}
+::: {.panel-tabset group="language"}
+### R
+{{< embed sol_cod_1_R.ipynb#import echo=true >}}
+### Python
+{{< embed sol_cod_1_py.ipynb#import echo=true >}}
+:::
+:::
+
+## Exercise 1: High-dimensional Gaussian Distributions
+
+::: {.callout-note title="Learning goals" icon=false}
+1. Derive expectation and variance of the (squared) Euclidean norm of a standard Gaussian vector.
+2. Explain why the probability mass of a high-dimensional Gaussian concentrates in a thin shell at distance $\sqrt{p}$ from the origin.
+3. Derive expectation and variance of the inner product of two independent standard Gaussian vectors.
+4. Verify these results by simulation.
+:::
+
+Consider a random vector $\bm{X} = (X_1, \ldots, X_p)^T \sim \normal(\zero, \id)$, i.e., a multivariate normally distributed vector with mean vector zero and covariance matrix being the identity matrix of dimension $p \times p$.
+In this case, the coordinates $X_1, \ldots, X_p$ are i.i.d. each with distribution $\normal(0, 1)$.
+
+a) Show that $\E(||\bm{X}||_2^2) = p$ and $\var(||\bm{X}||_2^2) = 2p$, where $||\cdot||_2$ is the Euclidean norm.
+
+   ::: {.hint}
+   $\E_{Y \sim \normal(0, 1)}(Y^4) = 3$.
+   :::
+
+::: {.sol}
+We will use that $||\bm{X}||_2^2$ is in fact a sum of squared Gaussian random variables:
+
+$$
+||\bm{X}||_2^2 = \sum_{i=1}^p X_i^2. \tag{S}
+$$
+
+Using (S) we derive directly
+
+$$
+\E(||\bm{X}||_2^2) = \E\left(\sum_{i=1}^p X_i^2\right) = \sum_{i=1}^p \E X_i^2 = \sum_{i=1}^p 1 = p, \tag{E}
+$$
+
+since $X_i \sim \normal(0, 1)$ for each $i = 1, \ldots, p$.
+Again using (S) we obtain
+
+\begin{align*}
+\var(||\bm{X}||_2^2)
+&= \var\left(\sum_{i=1}^p X_i^2\right) \tag{Using (S)} \\
+&= \sum_{i=1}^p \var(X_i^2) \tag{$X_1, \ldots, X_p$ are i.i.d.} \\
+&= \sum_{i=1}^p \left(\E(X_i^4) - \E(X_i^2)^2\right) \tag{$\var(Y) = \E(Y^2) - \E(Y)^2$ for any rv $Y$} \\
+&= \sum_{i=1}^p (3 - 1) \tag{Using the hint} \\
+&= 2p.
+\end{align*}
+:::
+
+b) Use a) to infer that $|\E(||\bm{X}||_2 - \sqrt{p})| \leq \frac{1}{\sqrt{p}}$ by using the following steps:
+
+   (i) Write $||\bm{X}||_2 - \sqrt{p} = \underbrace{\frac{||\bm{X}||_2^2 - p}{2\sqrt{p}}}_{=(1)} - \underbrace{\frac{(||\bm{X}||_2^2 - p)^2}{2\sqrt{p}(||\bm{X}||_2 + \sqrt{p})^2}}_{=(2)}$.
+   (ii) Compute $\E[(1)]$.
+   (iii) Note that $0 \leq \E[(2)] \leq \frac{\var(||\bm{X}||_2^2)}{2 p^{3/2}}$ holds due to $||\bm{X}||_2 \geq 0$.
+   (iv) Put (i)--(iii) together.
+
+::: {.sol}
+**(i)** We write
+
+$$
+||\bm{X}||_2 - \sqrt{p} = \underbrace{\frac{||\bm{X}||_2^2 - p}{2\sqrt{p}}}_{=(1)} - \underbrace{\frac{(||\bm{X}||_2^2 - p)^2}{2\sqrt{p}(||\bm{X}||_2 + \sqrt{p})^2}}_{=(2)}.
+$$
+
+**(ii)** It holds that
+
+\begin{align*}
+\E[(1)]
+&= \E\left[\frac{||\bm{X}||_2^2 - p}{2\sqrt{p}}\right] \\
+&= \frac{1}{2\sqrt{p}}\left(\E\left[||\bm{X}||_2^2\right] - p\right) \tag{Linearity of expected value} \\
+&= \frac{1}{2\sqrt{p}}(p - p) \tag{Using (E)} \\
+&= 0.
+\end{align*}
+
+**(iii)** On the one hand, it holds that $0 \leq (2)$, as all terms are non-negative, and consequently $0 \leq \E[(2)]$.
+On the other hand, since $||\bm{X}||_2 \geq 0$ we have
+
+\begin{align*}
+& (2) \leq \frac{(||\bm{X}||_2^2 - p)^2}{2 p^{3/2}} \\
+\Rightarrow \quad & \E[(2)] \leq \E\left[\frac{(||\bm{X}||_2^2 - p)^2}{2 p^{3/2}}\right] = \frac{\var(||\bm{X}||_2^2)}{2 p^{3/2}} = \frac{1}{\sqrt{p}}.
+\end{align*}
+
+**(iv)** Putting everything together:
+
+$$
+|\E(||\bm{X}||_2 - \sqrt{p})| = |\underbrace{\E[(1)]}_{=0} - \E[(2)]| = \E[(2)] \leq \frac{1}{\sqrt{p}}. \tag{B}
+$$
+:::
+
+c) Use b) to infer that $\var(||\bm{X}||_2) \leq 2$ by using the following steps:
+
+   (i) Write $\var(||\bm{X}||_2) = \var(||\bm{X}||_2 - \sqrt{p})$.
+   (ii) For any random variable $Y$ it holds that $\var(Y) \leq \E(Y^2)$.
+   (iii) If you encounter $\E[||\bm{X}||_2]$, write it as $\E[\underbrace{||\bm{X}||_2 - \sqrt{p}}_{=(*)} + \sqrt{p}]$ and use b) for $(*)$.
+
+::: {.sol}
+The variance can be bounded as follows:
+
+\begin{align*}
+\var(||\bm{X}||_2)
+&= \var(||\bm{X}||_2 - \sqrt{p}) \tag{Variance does not change by constant shifts} \\
+&\leq \E\left[(||\bm{X}||_2 - \sqrt{p})^2\right] \tag{$\var(Y) \leq \E(Y^2)$ for any rv $Y$} \\
+&= \E\left[||\bm{X}||_2^2 - 2\sqrt{p}||\bm{X}||_2 + p\right] \\
+&= \E\left[||\bm{X}||_2^2\right] - 2\sqrt{p}\,\E\left[||\bm{X}||_2\right] + p \tag{Linearity of expected value} \\
+&= 2p - 2\sqrt{p}\,\E\left[||\bm{X}||_2\right] \tag{Using (E)} \\
+&= 2p - 2\sqrt{p}\,\E\left[||\bm{X}||_2 - \sqrt{p} + \sqrt{p}\right] \tag{Step (iii)} \\
+&= -2\sqrt{p}\,\E\left[||\bm{X}||_2 - \sqrt{p}\right] \tag{Linearity of expected value} \\
+&\leq 2\sqrt{p}\frac{1}{\sqrt{p}} = 2. \tag{Using (B)}
+\end{align*}
+:::
+
+d) Now let $\bm{X}' = (X_1', \ldots, X_p')^T \sim \normal(\zero, \id)$ be another multivariate normally distributed vector with mean vector zero and covariance matrix being the identity matrix of dimension $p \times p$.
+   Further, assume that $\bm{X}$ and $\bm{X}'$ are independent, so that $\bm{Z} := \frac{\bm{X} - \bm{X}'}{\sqrt{2}} \sim \normal(\zero, \id)$.
+   Conclude from the previous that
+
+   $$
+   |\E(||\bm{X} - \bm{X}'||_2 - \sqrt{2p})| \leq \sqrt{\frac{2}{p}} \quad \text{and} \quad \var(||\bm{X} - \bm{X}'||_2) \leq 4.
+   $$
+
+::: {.sol}
+Since $\bm{Z} = \frac{\bm{X} - \bm{X}'}{\sqrt{2}} \sim \normal(\zero, \id)$, we obtain from b) and c) that
+
+\begin{align*}
+& |\E(||\bm{Z}||_2 - \sqrt{p})| \leq \sqrt{\frac{1}{p}}, \tag{D1} \\
+& \var(||\bm{Z}||_2) \leq 2. \tag{D2}
+\end{align*}
+
+But
+
+$$
+||\bm{Z}||_2 = \sqrt{\sum_{i=1}^p \left(\frac{X_i - X_i'}{\sqrt{2}}\right)^2} = \sqrt{\frac{1}{2}\sum_{i=1}^p (X_i - X_i')^2} = \sqrt{\frac{1}{2}}\sqrt{\sum_{i=1}^p (X_i - X_i')^2} = \sqrt{\frac{1}{2}}\,||\bm{X} - \bm{X}'||_2. \tag{D3}
+$$
+
+Thus, (D1) implies
+
+\begin{align*}
+& |\E(||\bm{Z}||_2 - \sqrt{p})| \leq \sqrt{\frac{1}{p}} \\
+\Leftrightarrow \quad & \sqrt{2}\,|\E(||\bm{Z}||_2 - \sqrt{p})| \leq \sqrt{\frac{2}{p}} \\
+\Leftrightarrow \quad & |\E(\underbrace{\sqrt{2}\,||\bm{Z}||_2}_{=||\bm{X} - \bm{X}'||_2} - \sqrt{2p})| \leq \sqrt{\frac{2}{p}}.
+\end{align*}
+
+Moreover, (D2) implies
+
+\begin{align*}
+& \var(||\bm{Z}||_2) \leq 2 \\
+\Leftrightarrow \quad & 2\var(||\bm{Z}||_2) \leq 2 \cdot 2 \\
+\Leftrightarrow \quad & \var(\sqrt{2}\,||\bm{Z}||_2) \leq 4 \tag{$\var(aY) = a^2\var(Y)$ for any rv $Y$ and constant $a$} \\
+\Leftrightarrow \quad & \var(||\bm{X} - \bm{X}'||_2) \leq 4. \tag{Using (D3)}
+\end{align*}
+:::
+
+e) From the cosine rule we can infer that for any $\xv, \xv' \in \R^p$ it holds that
+
+   $$
+   \scp{\xv}{\xv'} = \frac{1}{2}\left(||\xv||_2^2 + ||\xv'||_2^2 - ||\xv - \xv'||_2^2\right).
+   $$
+
+   Use this to show that $\E\scp{\bm{X}}{\bm{X}'} = 0$.
+   Moreover, derive that $\var(\scp{\bm{X}}{\bm{X}'}) = p$.
+
+::: {.sol}
+As for any $\xv, \xv' \in \R^p$ it holds that
+
+$$
+\scp{\xv}{\xv'} = \frac{1}{2}\left(||\xv||_2^2 + ||\xv'||_2^2 - ||\xv - \xv'||_2^2\right),
+$$
+
+we can infer that
+
+\begin{align*}
+\E\scp{\bm{X}}{\bm{X}'}
+&= \frac{1}{2}\left(\E||\bm{X}||_2^2 + \E||\bm{X}'||_2^2 - \E||\bm{X} - \bm{X}'||_2^2\right) \\
+&= \frac{1}{2}\left(p + p - \E||\bm{X} - \bm{X}'||_2^2\right) \tag{Using (E)} \\
+&= \frac{1}{2}\left(p + p - 2\,\E\underbrace{\frac{1}{2}||\bm{X} - \bm{X}'||_2^2}_{=||\bm{Z}||_2^2}\right) \tag{Using (D3)} \\
+&= \frac{1}{2}(p + p - 2p) = 0. \tag{Using again (E)}
+\end{align*}
+
+For the variance we obtain
+
+\begin{align*}
+\var(\scp{\bm{X}}{\bm{X}'})
+&= \var\left(\sum_{i=1}^p X_i X_i'\right) \\
+&= \sum_{i=1}^p \var(X_i X_i') \tag{Independence} \\
+&= p\,\var(X_1 X_1') \tag{Identical distributions} \\
+&= p\left(\E[X_1^2 (X_1')^2] - \E[X_1 X_1']^2\right) \\
+&= p\left(\E[X_1^2]\,\E[(X_1')^2] - \E[X_1]^2\,\E[X_1']^2\right) \tag{Independence} \\
+&= p. \tag{$\E[X_1^2] = \E[(X_1')^2] = 1$ and $\E[X_1] = \E[X_1'] = 0$}
+\end{align*}
+:::
+
+f) For different dimensions $p$, e.g., $p \in \{1, 2, 4, 8, \ldots, 1024\}$, create two sets consisting of 100 i.i.d. random observations from $\normal(\zero, \id)$, respectively, and
+
+   (i) compute the average Euclidean length of (one of) the sampled sets and compare it to $\sqrt{p}$;
+   (ii) compute the average Euclidean distances between the sampled sets and compare it to $\sqrt{2p}$;
+   (iii) compute the average inner products between the sampled sets;
+   (iv) compute in (i)--(iii) also the empirical variances of the respective terms.
+
+   Visualize your results in an appropriate manner.
+
+::: {.sol}
+We first define functions that compute the average and the empirical variance of each quantity, which covers (iv) together with (i)--(iii).
+Distances and inner products are computed between all pairs of observations of the two sets.
+
+**(i)** Euclidean lengths of the observations of one set:
+
+::: {.panel-tabset group="language"}
+### R
+{{< embed sol_cod_1_R.ipynb#euclidean-length echo=true >}}
+### Python
+{{< embed sol_cod_1_py.ipynb#euclidean-length echo=true >}}
+:::
+
+**(ii)** Euclidean distances between the two sets:
+
+::: {.panel-tabset group="language"}
+### R
+{{< embed sol_cod_1_R.ipynb#euclidean-distance echo=true >}}
+### Python
+{{< embed sol_cod_1_py.ipynb#euclidean-distance echo=true >}}
+:::
+
+**(iii)** Inner products between the two sets:
+
+::: {.panel-tabset group="language"}
+### R
+{{< embed sol_cod_1_R.ipynb#inner-product echo=true >}}
+### Python
+{{< embed sol_cod_1_py.ipynb#inner-product echo=true >}}
+:::
+
+**(iv)** We sample the two sets for each $p$ and store averages and empirical variances:
+
+::: {.panel-tabset group="language"}
+### R
+{{< embed sol_cod_1_R.ipynb#simulation echo=true >}}
+### Python
+{{< embed sol_cod_1_py.ipynb#simulation echo=true >}}
+:::
+
+We compare the results visually; the red lines show the theoretical values and bounds from a)--e):
+
+::: {.panel-tabset group="language"}
+### R
+{{< embed sol_cod_1_R.ipynb#plots echo=true >}}
+### Python
+{{< embed sol_cod_1_py.ipynb#plots echo=true >}}
+:::
+
+The plots confirm our results from the previous subtasks:
+
+- Average Euclidean length: matches $\sqrt{p}$ almost perfectly, i.e., the length of a Gaussian vector grows on the order of $\sqrt{p}$.
+- Variance of the Euclidean length: unlike the average, it does not grow with the dimension and stays below the bound 2, so the lengths concentrate in a thin shell around $\sqrt{p}$.
+- Average Euclidean distance: matches $\sqrt{2p}$ almost exactly, i.e., two independent Gaussian vectors move apart on the order of $\sqrt{2p}$.
+- Variance of the Euclidean distance: also does not grow with the dimension and stays below the bound 4.
+- Average inner product: close to 0; fluctuations due to randomness remain, but they are small compared to the scale of the vectors.
+- Variance of the inner product: unlike the other variances, it grows linearly with the dimension, as $\var(\scp{\bm{X}}{\bm{X}'}) = p$.
+:::

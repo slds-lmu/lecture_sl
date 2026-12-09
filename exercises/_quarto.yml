@@ -1,13 +1,48 @@
-theme:
-  light: [flatly, _quarto/i2ml_theme.scss]
-  dark: [darkly, _quarto/i2ml_theme.scss]
-format: 
+# Shared setup of the exercise sheets, synced from lecture_service
+# (exercises-template/, see README.md). Don't edit it here: changes are
+# overwritten by `make update`. Lecture-specific settings (course subtitle,
+# extra CSS or filters) go into _lecture.yml, which is merged in below
+# and wins over this file for single values; lists such as filters are combined.
+# Without --profile (a plain quarto render, VS Code's preview) a sheet is rendered with
+# solutions, as the committed <sheet>.html; the exercise outputs (quarto.mk) pass
+# --profile=exercise, which replaces this default.
+profile:
+  default: solution
+metadata-files:
+  - _lecture.yml
+theme: [flatly, _quarto/theme.scss]
+format:
   html:
     toc: true
-    code-fold: false
-    mathspec: true
-    latex_engine: pdflatex
     embed-resources: true
-jupyter: python3
+    format-links: false
+    anchor-sections: false  # its link icon on headings needs the icon font, which _quarto/compact-html.ts removes
+    # toolbar (Show All Solutions, Print…); its script moves it below the title
+    include-after-body: _quarto/toolbar.html
+    # MathJax with a fixed version: without a url, Quarto picks one itself (v3
+    # with embed-resources), and a Quarto upgrade could change it for every
+    # lecture at once. Its options (line breaking) are in _quarto/mathjax.html.
+    html-math-method:
+      method: mathjax
+      url: "https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-chtml.js"
+    # a list, so that a lecture's include-in-header (_lecture.yml) is added
+    include-in-header:
+      - _quarto/mathjax.html
+    # HTML only: as a global knitr option it would also reach the PDF, where knitr
+    # then sizes the figures by their 300 dpi (a 5in figure becomes 15.6in wide)
+    knitr:
+      opts_chunk:
+        fig.retina: 1.5  # knitr figures at 1.5x their display size (default 2x): ~40% smaller, same size on the page
+  pdf:
+    pdf-engine: pdflatex
+    papersize: a4
+    # as the HTML printed from the browser (theme.scss, @media print)
+    fontsize: 10pt
+    geometry: margin=2cm
+    colorlinks: false
+    # a list, so that a lecture's include-in-header (_lecture.yml, also a list) is added
+    include-in-header:
+      - _quarto/pdf-preamble.tex
+filters:
+  - _quarto/filters.lua
 notebook-links: global
-
