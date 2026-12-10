@@ -74,9 +74,9 @@ In the soft-margin SVM, observations with $\hat\alpha_i = C$ are always misclass
 
 ### 3.1: true ✅
 
-At the optimum of the soft-margin SVM, the slack variables are $\zeta^{(i)} = \max(1 - y^{(i)} f(\boldsymbol{x}^{(i)}), 0)$, so the soft-margin SVM is L2-regularized empirical risk minimization with the hinge loss.
+The soft-margin SVM can be written as L2-regularized empirical risk minimization with the hinge loss.
 
-**Why:** The slacks are minimized, so the smallest feasible value is taken: $\zeta^{(i)} = 1 - y^{(i)} f(\boldsymbol{x}^{(i)})$ for margin violators, and $\zeta^{(i)} = 0$ otherwise. Substituting gives $\frac{1}{2} ||\boldsymbol{\theta}||^2 + C \sum_{i=1}^n L(y^{(i)}, f(\boldsymbol{x}^{(i)}))$ with $L(y, f) = \max(1 - yf, 0)$.
+**Why:** At the optimum, the slacks are minimized, so the smallest feasible value is taken: $\zeta^{(i)} = 1 - y^{(i)} f(\boldsymbol{x}^{(i)})$ for margin violators, and $\zeta^{(i)} = 0$ otherwise. Substituting gives $\frac{1}{2} ||\boldsymbol{\theta}||^2 + C \sum_{i=1}^n L(y^{(i)}, f(\boldsymbol{x}^{(i)}))$ with $L(y, f) = \max(1 - yf, 0)$.
 
 **Slides:** [slides-linsvm-erm](../../slides-pdf/slides-linsvm-erm.pdf), frame “Soft-Margin SVM With ERM and Hinge Loss”: “…We can also write…”; [slides-linsvm-erm](../../slides-pdf/slides-linsvm-erm.pdf), frame “Soft-Margin SVM With ERM and Hinge Loss”: “…This now obviously L2-regularized empirical risk minimization…”
 

@@ -136,12 +136,11 @@ questions:
   - body: 'Which statements are true?'
     statements:
       - text: >-
-          At the optimum of the soft-margin SVM, the slack variables are
-          $\zeta^{(i)} = \max(1 - y^{(i)} f(\boldsymbol{x}^{(i)}), 0)$, so the soft-margin SVM is
-          L2-regularized empirical risk minimization with the hinge loss.
+          The soft-margin SVM can be written as L2-regularized empirical risk minimization with the
+          hinge loss.
         correct: true
         why: >-
-          The slacks are minimized, so the smallest feasible value is taken:
+          At the optimum, the slacks are minimized, so the smallest feasible value is taken:
           $\zeta^{(i)} = 1 - y^{(i)} f(\boldsymbol{x}^{(i)})$ for margin violators, and
           $\zeta^{(i)} = 0$ otherwise. Substituting gives
           $\frac{1}{2} ||\boldsymbol{\theta}||^2 + C \sum_{i=1}^n L(y^{(i)}, f(\boldsymbol{x}^{(i)}))$
