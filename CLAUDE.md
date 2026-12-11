@@ -17,7 +17,9 @@ the slidemk build; this section is owned by this repo.
 - `slides/<NN>-<chapter>/references.bib` — the chapter's references (citation buttons, literature list)
 - `exercises/<chapter>/` — Quarto sheets in the exercise template format (lecture_service `exercises-template`;
   rules in `exercises/README.md`), `make` via `exercises/quarto.mk`. `<chapter>` is the slides chapter name.
-  Converted so far: `cod/cod_1`. Ask before converting or restructuring a sheet.
+  Converted so far: `cod/cod_1`. Ask before converting or restructuring a sheet. Their math macros are in
+  `exercises/_lecture/latex-math-combined.qmd` (where `exercises/README.md` says `latex-math/combined.qmd`;
+  see `CONTRIBUTING.md`, "Exercises and cheatsheets").
 - `exercises/<chapter>-tex/` — Rnw exercises (`ex_*`, `sol_*`, `ic_*` for in-class sheets), build with `make`
   (see `exercises/chapter.mk`); home sheets move to `exercises/<chapter>/` when converted
 - `exercises/<chapter>-quarto/inserted/` — built outputs of the older Quarto sheets, kept only because the course
