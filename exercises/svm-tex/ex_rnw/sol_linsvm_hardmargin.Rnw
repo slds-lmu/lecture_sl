@@ -1,0 +1,162 @@
+<<sol-linsvm-hardmargin-setup, include=FALSE>>=
+X = matrix(c(4, 1, 6, 1, 2, 0.5, 7, 2, 3, 2, 6.5, 1), ncol = 2, byrow = TRUE)
+y = c(-1, 1, -1, 1, -1, 1)
+
+# Plot data, separating hyperplane theta^T x + theta_0 = 0 (solid) and margins theta^T x + theta_0 = -1, 1 (dashed).
+# gamma is drawn from gamma_start (a point on the negative margin) to the hyperplane,
+# theta as an arrow starting at theta_start (a point on the hyperplane).
+plot_svm = function(X, y, theta, theta_0, gamma_start, theta_start, xlim, ylim) {
+  par(mar = c(4, 4, 1, 1))
+  plot(X, type = "n", xlim = xlim, ylim = ylim, xlab = expression(x[1]), ylab = expression(x[2]))
+  grid(lwd = 2)
+  for (level in c(-1, 0, 1)) {
+    lty = if (level == 0) 1 else 2
+    col = if (level == 0) "black" else "red"
+    if (theta[2] == 0) {
+      abline(v = (level - theta_0) / theta[1], lty = lty, lwd = 2, col = col)
+    } else {
+      abline(a = (level - theta_0) / theta[2], b = -theta[1] / theta[2], lty = lty, lwd = 2, col = col)
+    }
+  }
+  points(X, pch = ifelse(y == -1, "-", "+"), cex = 2)
+
+  # labels are placed next to segment and arrow, perpendicular to theta
+  perp = c(-theta[2], theta[1]) / sqrt(sum(theta^2))
+  gamma_end = gamma_start + theta / sum(theta^2)
+  segments(gamma_start[1], gamma_start[2], gamma_end[1], gamma_end[2], lwd = 2, col = "blue")
+  text(rbind((gamma_start + gamma_end) / 2 + 0.35 * perp), labels = expression(gamma), cex = 1.5, col = "blue")
+  theta_end = theta_start + theta
+  arrows(theta_start[1], theta_start[2], theta_end[1], theta_end[2], lwd = 2, col = "chartreuse4")
+  text(rbind((theta_start + theta_end) / 2 + 0.65 * perp), labels = expression(theta), cex = 1.5,
+    col = "chartreuse4")
+}
+@
+
+\begin{enumerate}
+    \item
+        The data are linearly separable, so a hard margin SVM is suitable.
+
+        \begin{itemize}
+            \item
+                The safety margin $\gamma$ is the smallest distance of a point to the separating hyperplane.
+                The hard margin SVM maximizes it:
+                $\max_{\thetav, \theta_0} \gamma$ s.t. $d(f, \xi) \geq \gamma$ for all $i \in \nset$.
+
+                All negative points have $x_1 \leq 4$, all positive points have $x_1 \geq 6$.
+                The hyperplane $x_1 = 5$ lies exactly between $(4,1)^T$ and $(6,1)^T$ and has distance 1 to both.
+                No separating hyperplane can do better, as these two points have distance 2.
+                Hence $\gamma = 1$.
+            \item
+                With the normalization $||\thetav|| = 1 / \gamma$ from the hard margin SVM:
+                $$
+                    ||\thetav|| = \frac{1}{\gamma} = 1
+                $$
+            \item
+                The separating hyperplane $x_1 = 5$ is $\thetav^T \xv + \theta_0 = 0$ with $\thetav \propto (1, 0)^T$.
+                Since $||\thetav|| = 1$ and $\thetav$ points toward the positive class: $\thetav = (1, 0)^T$.
+            \item
+                From $\thetav^T \xv + \theta_0 = x_1 + \theta_0 = 0$ for $x_1 = 5$: $\theta_0 = -5$.
+                Check: $\svmhplane = 1$ for $(4,1)^T$ and $(6,1)^T$, and $> 1$ for all other points.
+            \item
+                The support vectors are the points that satisfy the constraint with equality:
+                $(4,1)^T$ and $(6,1)^T$.
+
+            <<sol-linsvm-hardmargin-a, echo=FALSE, fig.align='center', fig.height=4, fig.width=4>>=
+            plot_svm(X, y, theta = c(1, 0), theta_0 = -5, gamma_start = c(4, 2), theta_start = c(5, 3),
+              xlim = c(1.5, 7.5), ylim = c(0, 4))
+            @
+        \end{itemize}
+
+    \item
+
+      Each change is applied separately to the original data.
+
+      \begin{itemize}
+        \item
+          Rotation by 45 degrees counterclockwise about the origin:
+
+          <<sol-linsvm-hardmargin-rotation, echo=FALSE, fig.align='center', fig.height=4, fig.width=4>>=
+          rotation = matrix(c(cos(pi / 4), sin(pi / 4), -sin(pi / 4), cos(pi / 4)), nrow = 2)
+          plot_svm(X %*% t(rotation), y, theta = c(rotation %*% c(1, 0)), theta_0 = -5,
+            gamma_start = c(rotation %*% c(4, 1)), theta_start = c(rotation %*% c(5, -0.5)),
+            xlim = c(0, 7.5), ylim = c(0, 7.5))
+          @
+
+          A counterclockwise rotation by angle $\alpha$ about the origin maps $\xv$ to $\bm{R} \xv$ with
+          $$
+          \bm{R} = \mat{\cos \alpha & -\sin \alpha \\ \sin \alpha & \cos \alpha}
+          = \frac{1}{\sqrt{2}} \mat{1 & -1 \\ 1 & 1} \quad \text{for } \alpha = \pi / 4
+          $$
+          The support vectors are the rotated points
+          $$
+          \bm{R} (4, 1)^T = \frac{1}{\sqrt{2}} (4 - 1, 4 + 1)^T = \frac{1}{\sqrt{2}} (3, 5)^T
+          \quad \text{and} \quad
+          \bm{R} (6, 1)^T = \frac{1}{\sqrt{2}} (6 - 1, 6 + 1)^T = \frac{1}{\sqrt{2}} (5, 7)^T
+          $$
+          A rotation preserves distances, so $\gamma = 1$ and $||\thetav|| = 1$ remain the same.
+          $\thetav$ is rotated as well: $\bm{R} (1, 0)^T = \frac{1}{\sqrt{2}} (1, 1)^T$.
+          $\theta_0 = -5$ remains the same, since rotating both $\thetav$ and $\xv$ leaves $\thetav^T \xv$ unchanged:
+          $(\bm{R} \thetav)^T \bm{R} \xv = \thetav^T \bm{R}^T \bm{R} \xv = \thetav^T \xv$, as $\bm{R}^T \bm{R} = \id$.
+
+          \item
+
+            Shift by 2 in $x_1$ direction:
+
+            <<sol-linsvm-hardmargin-shift, echo=FALSE, fig.align='center', fig.height=4, fig.width=4>>=
+            plot_svm(cbind(X[, 1] + 2, X[, 2]), y, theta = c(1, 0), theta_0 = -7, gamma_start = c(6, 2),
+              theta_start = c(7, 3), xlim = c(3.5, 9.5), ylim = c(0, 4))
+            @
+
+            A shift preserves distances and directions, so $\gamma = 1$, $||\thetav|| = 1$,
+            and $\thetav = (1, 0)^T$ remain the same.
+            The hyperplane is now $x_1 = 7$, so $\theta_0 = -7$.
+            The support vectors are $(6,1)^T$ and $(8,1)^T$.
+
+          \item
+
+            SV moves closer to the hyperplane, $(6,1)^T \rightarrow (5.5,1)^T$:
+
+            <<sol-linsvm-hardmargin-moved, echo=FALSE, fig.align='center', fig.height=4, fig.width=4>>=
+            X_moved = X
+            X_moved[2, ] = c(5.5, 1)
+            plot_svm(X_moved, y, theta = c(4 / 3, 0), theta_0 = -19 / 3, gamma_start = c(4, 2),
+              theta_start = c(4.75, 3), xlim = c(1.5, 7.5), ylim = c(0, 4))
+            @
+
+            All positive points now have $x_1 \geq 5.5$.
+            The hyperplane is $x_1 = 4.75$, so the margin shrinks to $\gamma = 0.75$
+            and $||\thetav|| = 1 / \gamma = 4/3$ grows.
+            The direction of $\thetav$ remains the same, $\thetav = (4/3, 0)^T$,
+            but $\theta_0 = -\frac{4}{3} \cdot 4.75 = -\frac{19}{3}$ changes.
+            The support vectors are now $(4,1)^T$ and $(5.5,1)^T$.
+
+        \item
+            SV $(6,1)^T$ is removed:
+
+            <<sol-linsvm-hardmargin-removed, echo=FALSE, fig.align='center', fig.height=4, fig.width=4>>=
+            plot_svm(X[-2, ], y[-2], theta = c(0.8, 0), theta_0 = -4.2, gamma_start = c(4, 2),
+              theta_start = c(5.25, 3), xlim = c(1.5, 7.5), ylim = c(0, 4))
+            @
+
+            All positive points now have $x_1 \geq 6.5$.
+            The hyperplane is $x_1 = 5.25$, so the margin grows to $\gamma = 1.25$
+            and $||\thetav|| = 1 / \gamma = 4/5$ shrinks.
+            The direction of $\thetav$ remains the same, $\thetav = (4/5, 0)^T$,
+            but $\theta_0 = -\frac{4}{5} \cdot 5.25 = -4.2$ changes.
+            The new support vectors are $(4,1)^T$ and $(6.5,1)^T$.
+    \end{itemize}
+
+    Summary of all cases:
+
+    \begin{center}
+    \begin{tabular}{l|c|c|c|c|c}
+    Change & $\gamma$ & $||\thetav||$ & $\thetav$ & $\theta_0$ & SVs \\ \hline
+    None & $1$ & $1$ & $(1,0)^T$ & $-5$ & $(4,1)^T, (6,1)^T$ \\
+    Rotation & $1$ & $1$ & $\frac{1}{\sqrt{2}} (1,1)^T$ & $-5$ & $\frac{1}{\sqrt{2}} (3,5)^T, \frac{1}{\sqrt{2}} (5,7)^T$ \\
+    Shift & $1$ & $1$ & $(1,0)^T$ & $-7$ & $(6,1)^T, (8,1)^T$ \\
+    SV moved & $0.75$ & $4/3$ & $(4/3,0)^T$ & $-19/3$ & $(4,1)^T, (5.5,1)^T$ \\
+    SV removed & $1.25$ & $4/5$ & $(4/5,0)^T$ & $-4.2$ & $(4,1)^T, (6.5,1)^T$
+    \end{tabular}
+    \end{center}
+
+\end{enumerate}

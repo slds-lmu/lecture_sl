@@ -141,8 +141,8 @@ They may be outdated; prefer a fresh export from Particify. Chapter numbers in t
 | `SL_IC-chapter12-Multiclass.csv` | `multiclass` |
 | `SL_IC-chapter13-infotheory.csv` | `information-theory` |
 | `SL_IC-chapter14-COD.csv` | `cod` |
-| `SL_IC-chapter16-regularization.csv` | `regularization` (done, from a 2026 export; file can be deleted) |
-| `SL_IC-chapter17-linearSVM.csv` | `linear-svm` |
+| `SL_IC-chapter16-regularization.csv` | `regularization` (done, from a 2026 export; file deleted) |
+| `SL_IC-chapter17-linearSVM.csv` | `linear-svm` (done, from a 2026 export; file deleted) |
 | `SL_IC-chapter18-nonlinearSVM.csv` | `nonlinear-svm` |
 | `SL_IC-chapter20-adaboost.csv`, `SL_IC-chapter20-gradientboosting.csv` | `boosting` |
 | `SL-IC-previous-background.csv` | none (survey questions, out of scope) |

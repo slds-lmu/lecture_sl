@@ -1,0 +1,341 @@
+/*-- scss:defaults --*/
+// Skip the theme's Google Fonts import (Lato): no font download and no request to Google.
+// The text uses the next fonts in flatly's list, i.e. the reader's system font
+// (San Francisco on Apple devices, Segoe UI on Windows, Roboto on Android, Arial otherwise).
+$web-font-path: false;
+
+/*-- scss:rules --*/
+
+// CSS of the sheets:
+// 1. indentation of the two block types of filters.lua (.sol, .indent)
+// 2. frames of solutions and hints on screen
+// 3. displayed formulas: notes of their tags, width
+// 4. the toolbar (header.qmd) and printing from the browser
+
+/* The two block types of filters.lua: indented by one list level,
+   i.e. aligned with the text of the subtasks a), b), ... */
+.indent,
+.sol {
+    margin-left: 2em;
+}
+
+/* Solutions and hints (filters.lua: <details> with the label as <summary>)
+   framed like the callouts (learning goals): coloured bar on the left, thin
+   frame, tinted label row; solutions blue, hints amber (green is taken by
+   callout-tip, used inside solutions and for bonus exercises). Screen only:
+   printing keeps the look of the PDF (line on the left, @media print below).
+   Only the filter's own <details> (direct child), not extras nested inside a
+   solution. The summary keeps display: list-item, i.e. its disclosure triangle. */
+@media screen {
+    .sol > details,
+    .hint > details {
+        --block-color: #{$info};
+        --block-tint: #{mix(white, $info, 90%)};
+        border: 1px solid $gray-300;
+        border-left: 5px solid var(--block-color);
+        border-radius: 0.375rem;
+        padding: 0 0.75em;
+        margin-bottom: 1rem;
+
+        > summary {
+            background: var(--block-tint);
+            margin: 0 -0.75em;
+            padding: 0.3em 0.75em;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+
+        &:not([open]) > summary {
+            border-radius: 0 0.375rem 0.375rem 0;
+        }
+
+        &[open] > summary {
+            margin-bottom: 0.75em;
+        }
+
+        > :last-child {
+            margin-bottom: 0.75em;
+        }
+    }
+
+    .hint > details {
+        --block-color: #{$warning};
+        --block-tint: #{mix(white, $warning, 90%)};
+    }
+}
+
+/* Subtasks a), b), ... as in the PDF (the HTML would show a., b., ...).
+   list-item is the list's own counter, so it continues after a solution
+   (<ol start="2">). Safari ignores content in ::marker and keeps a. */
+ol[type="a"] > li::marker {
+    content: counter(list-item, lower-alpha) ") ";
+}
+
+/* Sub-items (i), (ii), ... as in the PDF (the HTML would show i., ii., ...) */
+ol[type="i"] > li::marker {
+    content: "(" counter(list-item, lower-roman) ") ";
+}
+
+/* The notes below a formula that replace its tags with text in the HTML
+   (filters.lua): "(1) normalized weights", smaller, right below the formula */
+.tag-notes {
+    font-size: 0.875em;
+    margin: -0.5rem 0 1rem 1em;
+
+    p {
+        margin: 0 0 0.15rem;
+    }
+}
+
+/* A displayed formula that still doesn't fit the text column (on a phone, or
+   one that can't be broken; _quarto/mathjax.html) gets a scroll bar instead of
+   running into the margin with the table of contents. min-width: MathJax sets it on
+   formulas with a tag. Screen only: a scroll box would cut the formula off
+   in print. */
+@media screen {
+    mjx-container[jax="CHTML"][display="true"] {
+        overflow-x: auto;
+        overflow-y: hidden;
+        min-width: 0 !important;
+    }
+}
+
+/* Toolbar (header.qmd): one line of buttons, stays at the top while scrolling;
+   a link to a heading (table of contents) scrolls it below the toolbar (~55px
+   high), not under it. The buttons wrap only if they don't fit (a long
+   "Print… (no …)" label on a phone). */
+html {
+    scroll-padding-top: 4.5rem;
+}
+
+#solution-buttons-header {
+    position: sticky;
+    top: 0;
+    background: white;
+    padding: 10px;
+    border-bottom: 2px solid #ddd;
+    z-index: 1000;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.5em;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    margin-bottom: 20px;
+
+    .btn {
+        white-space: nowrap;
+    }
+}
+
+/* The menu of "Print…": a checkbox per part, then the Print button */
+#print-options {
+    padding: 0.5em 1em;
+    min-width: 11em;
+
+    .print-options-title {
+        font-weight: bold;
+        margin-bottom: 0.25em;
+    }
+
+    .form-check {
+        display: block;
+        margin-bottom: 0.25em;
+        cursor: pointer;
+    }
+
+    .btn {
+        width: 100%;
+        margin-top: 0.5em;
+    }
+}
+
+/* Printing: only the sheet, without toolbar and sidebars. What it contains is
+   chosen under "Print…" (toolbar.html), which sets the print-* classes on <body>;
+   without them (no JavaScript), it is what is visible on screen. */
+@media print {
+    body.print-no-hints .hint,
+    body.print-no-solutions .sol {
+        display: none !important;
+    }
+
+    /* collapsed callouts (collapse="true") are printed expanded, as in the PDF */
+    .callout .callout-collapse {
+        display: block !important;
+        height: auto !important;
+    }
+
+    /* a paragraph ending with ":" (class keep-next, filters.lua) stays with
+       what follows */
+    .keep-next {
+        break-after: avoid;
+
+        /* Quarto puts an empty margin container in front of a tabset */
+        + *,
+        + .tabset-margin-container + * {
+            break-before: avoid;
+        }
+    }
+
+    .tabset-margin-container:empty {
+        display: none;
+    }
+
+    /* an exercise heading and the callouts that open it (learning goals, ...)
+       stay together and with the start of the exercise text */
+    section.level2 > h2 + .callout,
+    section.level2 > h2 + .callout + .callout {
+        break-inside: avoid;
+        break-after: avoid;
+    }
+
+    section.level2 > h2 + .callout + :not(.callout),
+    section.level2 > h2 + .callout + .callout + :not(.callout) {
+        break-before: avoid;
+    }
+
+    /* a paragraph holding only display math stays with the paragraph before it
+       (in the PDF, filters.lua appends the formula to that paragraph) */
+    p:has(+ p > .math.display:only-child) {
+        break-after: avoid;
+    }
+
+    p + p:has(> .math.display:only-child) {
+        break-before: avoid;
+    }
+
+    /* the notes of a formula's tags (filters.lua) stay with the formula */
+    .tag-notes {
+        break-before: avoid;
+        break-inside: avoid;
+    }
+
+    /* figures side by side (layout-ncol) stay side by side: Quarto stacks them
+       below 768px, and a printed page is narrower */
+    .quarto-layout-row {
+        flex-direction: row !important;
+    }
+
+    /* printed hints and solutions are expanded: their labels without the
+       disclosure triangle, as in the PDF, and kept with the start of their
+       content (a code block that doesn't fit moves to the next page, see pre
+       below) */
+    body.print-options summary {
+        list-style: none;
+
+        &::-webkit-details-marker {
+            display: none;
+        }
+
+        + * {
+            break-before: avoid;
+        }
+    }
+
+    /* Tabsets (panes marked with their tab title, data-tab, by toolbar.html): every
+       pane one after the other, without the tab bar and labeled with its title, as
+       in the PDF; the R and Python panes only if checked, and without label if only
+       one language is printed. The hiding rules come after the showing rule, which
+       has the same specificity. */
+    body.print-options {
+        .panel-tabset > .nav-tabs {
+            display: none !important;
+        }
+
+        .panel-tabset > .tab-content > .tab-pane {
+            display: block !important;
+            opacity: 1 !important;
+        }
+
+        .tab-pane[data-tab]::before {
+            content: attr(data-tab);
+            display: block;
+            font-weight: bold;
+            margin-bottom: 0.5em;
+        }
+
+        /* the label stays with the start of its pane (a code block that doesn't
+           fit on the page moves to the next one, see pre below) */
+        .tab-pane[data-tab] > :first-child {
+            break-before: avoid;
+        }
+
+        &.print-no-r .panel-tabset > .tab-content > .tab-pane[data-tab="R"],
+        &.print-no-python .panel-tabset > .tab-content > .tab-pane[data-tab="Python"],
+        &.print-no-r.print-no-python .panel-tabset:has(> .tab-content > .tab-pane[data-tab="R"]) {
+            display: none !important;
+        }
+
+        &.print-no-r, &.print-no-python {
+            .tab-pane:is([data-tab="R"], [data-tab="Python"])::before {
+                content: none;
+            }
+        }
+    }
+
+    @page {
+        margin: 2cm;
+    }
+
+    #solution-buttons-header {
+        display: none !important;
+    }
+
+    .quarto-header, #quarto-header,
+    .quarto-sidebar, #quarto-sidebar,
+    .quarto-margin-sidebar, #quarto-margin-sidebar,
+    .nav-footer, #footer {
+        display: none !important;
+    }
+
+    .page-columns {
+        display: block !important;
+        grid-template-columns: 1fr !important;
+        gap: 0 !important;
+    }
+
+    .content, #quarto-content {
+        padding: 0 !important;
+        margin: 0 !important;
+        max-width: 100% !important;
+    }
+
+    body {
+        font-size: 10pt;
+        color: black;
+        background: white;
+    }
+
+    .main {
+        max-width: 100% !important;
+        margin: 0 !important;
+    }
+
+    h1, h2, h3 {
+        page-break-after: avoid;
+    }
+
+    pre, blockquote, .cell-output {
+        page-break-inside: avoid;
+    }
+
+    /* long code lines wrap, as in the PDF, instead of being cut off at the
+       right edge with a scroll bar printed (Quarto: white-space: pre,
+       overflow: auto) */
+    div.sourceCode, pre, pre.sourceCode, pre code, pre > code.sourceCode > span {
+        white-space: pre-wrap !important;
+        overflow: visible !important;
+        overflow-wrap: anywhere;
+    }
+
+    /* solutions marked by a line on the left, as in the PDF */
+    .sol {
+        border-left: 1px solid black;
+        padding-left: 0.5em;
+    }
+
+    a {
+        text-decoration: none !important;
+        color: black !important;
+    }
+}

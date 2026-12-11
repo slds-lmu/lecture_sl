@@ -1,0 +1,89 @@
+\noindent
+\begin{minipage}[c]{0.48\textwidth}
+    The primal optimization problem for the two-class hard margin SVM classification is given by
+    $$
+    \begin{aligned}
+    & \min_{\thetav, \theta_0} && \frac{1}{2} ||\thetav||^2 \\
+    & \text{s.t.} && \svmhplane \geq 1 \quad \forall i \in \nset
+    \end{aligned}
+    $$
+\end{minipage}
+\hfill
+\begin{minipage}[c]{0.48\textwidth}
+    \centering
+    <<ic-linsvm-hardmargin-data, echo=FALSE, fig.align='center', fig.height=4, fig.width=4>>=
+    X = matrix(c(4, 1, 6, 1, 2, 0.5, 7, 2, 3, 2, 6.5, 1), ncol = 2, byrow = TRUE)
+    y = c(-1, 1, -1, 1, -1, 1)
+
+    par(mar = c(4, 4, 1, 1))
+    plot(X, type = "n", xlim = c(1.5, 7.5), ylim = c(0, 4), xlab = expression(x[1]), ylab = expression(x[2]))
+    grid(lwd = 2)
+    points(X, pch = ifelse(y == -1, "-", "+"), cex = 2)
+    @
+\end{minipage}
+
+\begin{enumerate}
+    \item
+
+        Calculate the following quantities:
+
+        \begin{itemize}
+            \item $\gamma$
+                \lz
+                \lz
+                \lz
+                \lz
+            \item $||\thetav||$
+                \lz
+                \lz
+                \lz
+                \lz
+            \item $\thetav$
+                \lz
+                \lz
+                \lz
+                \lz
+            \item $\theta_0$
+                \lz
+                \lz
+                \lz
+                \lz
+            \item Determine which points are support vectors (SVs).
+                \lz
+                \lz
+                \lz
+                \lz
+        \end{itemize}
+
+    \item
+        Calculate the quantities in (a) after each of the following changes.
+        Apply each change separately to the original data.
+
+        \begin{itemize}
+            \item All points are rotated by 45 degrees counterclockwise about the origin.
+                \lz
+                \lz
+                \lz
+                \lz
+                \lz
+            \item All points are shifted by 2 in $x_1$ direction.
+                \lz
+                \lz
+                \lz
+                \lz
+                \lz
+            \item One SV moves closer to the separating hyperplane: $(6,1)^T \rightarrow (5.5,1)^T$.
+                \lz
+                \lz
+                \lz
+                \lz
+                \lz
+            \item The SV $(6,1)^T$ is removed from the dataset.
+                \lz
+                \lz
+                \lz
+                \lz
+                \lz
+        \end{itemize}
+
+\end{enumerate}

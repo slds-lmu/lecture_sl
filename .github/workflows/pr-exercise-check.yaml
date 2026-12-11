@@ -1,0 +1,74 @@
+# Render check of the Quarto exercise sheets. It belongs to the exercise template
+# (lecture_service: exercises-template/); `make update` in exercises/ (update-exercises.sh)
+# installs it as .github/workflows/pr-exercise-check.yaml of the lecture. Only change it in
+# the template.
+# - renders exercise PDF, solution HTML and solution PDF of the chapters a pull request touches;
+#   all chapters if it touches a shared file (SHARED in exercises/Makefile: _quarto/, _quarto.yml,
+#   quarto.mk, data/, latex-math/, ...) or when started by hand; none if it touches only legacy
+#   folders or other files
+# - fails if a render fails or an _ex.pdf contains a "Solution" label
+# - uploads the rendered files as an artifact
+# The check itself is `make check` in exercises/, which also runs locally.
+# Note: pull requests opened by other workflows with the default token (e.g. update-latex-math)
+# trigger no workflows; start this one by hand for them (Actions tab, "Run workflow").
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "exercises/**"
+      - "latex-math/**"
+      - ".github/workflows/pr-exercise-check.yaml"
+
+name: pr-exercise-check
+
+jobs:
+  pr-exercise-check:
+    runs-on: ubuntu-latest
+    env:
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v6
+        with:
+          # full history: the changed chapters are taken from the diff against the base branch
+          fetch-depth: 0
+          show-progress: false
+
+      # TinyTeX via Quarto: Quarto installs missing LaTeX packages while rendering.
+      # The version is the one the sheets are rendered with (exercises/README.md#outputs-and-build).
+      - name: Set up Quarto and TinyTeX
+        uses: quarto-dev/quarto-actions/setup@v2
+        with:
+          version: "1.10.19"
+          tinytex: true
+
+      - name: Set up R
+        uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+
+      - name: Install the R packages the sheets load
+        working-directory: exercises
+        run: Rscript _quarto/deps.R
+
+      - name: Install pdftotext
+        run: sudo apt-get update && sudo apt-get install -y poppler-utils
+
+      - name: Render check
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          # changed top-level entries of exercises/, and latex-math if it changed
+          chapters=$(git diff --name-only "$BASE_SHA"...HEAD -- exercises latex-math 2> /dev/null | sed -e 's|^exercises/||' -e 's|/.*||' | sort -u | tr '\n' ' ') || true
+          make -C exercises check chapters="$chapters"
+
+      - name: Upload rendered sheets
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rendered-exercises
+          path: |
+            exercises/*/*.html
+            exercises/*/*_ex.pdf
+            exercises/*/*_all.pdf
+          if-no-files-found: ignore

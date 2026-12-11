@@ -1,0 +1,113 @@
+<!-- Toolbar of the HTML sheets, included at the end of the body (_quarto.yml) and styled by
+theme.scss: "Show All Solutions" and "Print…" with the print options. The script below moves it
+below the title and shows only the buttons and options for what the sheet has. -->
+<div id="solution-buttons-header">
+<button type="button" class="btn btn-danger btn-sm" id="toggle-solutions-btn">Show All Solutions</button>
+<div class="dropdown">
+<button type="button" class="btn btn-secondary btn-sm dropdown-toggle" id="print-btn" data-bs-toggle="dropdown" data-bs-auto-close="outside" data-bs-display="static" aria-expanded="false">Print…</button>
+<div class="dropdown-menu dropdown-menu-end" id="print-options">
+<div class="print-options-title">Print with</div>
+<label class="form-check"><input class="form-check-input" type="checkbox" name="hints"> Hints</label>
+<label class="form-check"><input class="form-check-input" type="checkbox" name="solutions"> Solutions</label>
+<label class="form-check"><input class="form-check-input" type="checkbox" name="R"> R</label>
+<label class="form-check"><input class="form-check-input" type="checkbox" name="Python"> Python</label>
+<button type="button" class="btn btn-primary btn-sm" id="print-sheet-btn">Print</button>
+</div>
+</div>
+</div>
+
+<script>
+(() => {
+  // at the end of the body, the whole sheet is parsed: move the toolbar below the title
+  const bar = document.getElementById('solution-buttons-header');
+  document.getElementById('title-block-header').after(bar);
+
+  // every tab pane gets its tab title (data-tab): printing shows it as the pane's label and
+  // finds the R and Python panes by it (theme.scss)
+  document.querySelectorAll('.panel-tabset').forEach(tabset => {
+    const titles = tabset.querySelectorAll(':scope > .nav-tabs .nav-link');
+    tabset.querySelectorAll(':scope > .tab-content > .tab-pane').forEach((pane, i) => {
+      if (titles[i]) pane.dataset.tab = titles[i].textContent.trim();
+    });
+  });
+
+  // the parts the sheet has: only they get a button or print option and count for the label
+  const has = {
+    hints: !!document.querySelector('.hint'),
+    solutions: !!document.querySelector('.sol'),
+    R: !!document.querySelector('.tab-pane[data-tab="R"]'),
+    Python: !!document.querySelector('.tab-pane[data-tab="Python"]'),
+  };
+
+  // "Show All Solutions" / "Hide All Solutions": opens or closes every solution block (.sol)
+  // and everything nested in it; hints outside solutions stay as they are. A click does what
+  // the label says, also after solutions were opened one by one.
+  const toggle = document.getElementById('toggle-solutions-btn');
+  toggle.hidden = !has.solutions;
+  toggle.addEventListener('click', () => {
+    const open = toggle.textContent.startsWith('Show');
+    document.querySelectorAll('.sol details').forEach(d => { d.open = open; });
+    toggle.textContent = open ? 'Hide All Solutions' : 'Show All Solutions';
+    toggle.classList.toggle('btn-success', open);
+    toggle.classList.toggle('btn-danger', !open);
+  });
+
+  // "Print…": what the printout contains, for every way of printing (also the browser's own
+  // print command). Checked hints and solutions are printed expanded, with everything nested in
+  // them; tabsets are printed tab after tab (theme.scss), the R and Python tabs only if checked.
+  // Whatever is not checked is left out, whatever is open on screen. The choice is remembered by
+  // the browser for the next sheet; all checked if there is none yet. Leaving out is done by
+  // theme.scss (@media print) from the print-no-* classes on <body>; the details are opened just
+  // before printing and closed again afterwards, so the page on screen stays as it was.
+  const key = 'exercise-print-options';
+  const options = { hints: true, solutions: true, R: true, Python: true };
+  try { Object.assign(options, JSON.parse(localStorage.getItem(key))); } catch (e) {}
+
+  // the Print… button names the parts left out (of those the sheet has), so a choice remembered
+  // from an earlier sheet is visible before printing. A sheet with none of the parts (e.g. an
+  // exercise HTML without hints) gets a plain Print button instead of an empty menu.
+  const printBtn = document.getElementById('print-btn');
+  const anyPart = Object.values(has).some(Boolean);
+  if (!anyPart) {
+    printBtn.classList.remove('dropdown-toggle');
+    printBtn.removeAttribute('data-bs-toggle');
+    printBtn.addEventListener('click', () => window.print());
+  }
+  const apply = () => {
+    for (const [part, on] of Object.entries(options)) {
+      document.body.classList.toggle('print-no-' + part.toLowerCase(), !on);
+    }
+    const off = Object.keys(options).filter(part => has[part] && !options[part]);
+    printBtn.textContent = off.length ? 'Print… (no ' + off.join(', ') + ')' : anyPart ? 'Print…' : 'Print';
+  };
+  document.body.classList.add('print-options');
+  apply();
+
+  document.querySelectorAll('#print-options input').forEach(box => {
+    box.closest('label').hidden = !has[box.name];
+    box.checked = options[box.name];
+    box.addEventListener('change', () => {
+      options[box.name] = box.checked;
+      apply();
+      try { localStorage.setItem(key, JSON.stringify(options)); } catch (e) {}
+    });
+  });
+
+  document.getElementById('print-sheet-btn').addEventListener('click', () => {
+    if (window.bootstrap) bootstrap.Dropdown.getOrCreateInstance(printBtn).hide();
+    window.print();
+  });
+
+  let opened = [];
+  window.addEventListener('beforeprint', () => {
+    const selector = [options.hints && '.hint details', options.solutions && '.sol details']
+      .filter(Boolean).join(', ');
+    opened = selector ? Array.from(document.querySelectorAll(selector)).filter(d => !d.open) : [];
+    opened.forEach(d => { d.open = true; });
+  });
+  window.addEventListener('afterprint', () => {
+    opened.forEach(d => { d.open = false; });
+    opened = [];
+  });
+})();
+</script>
