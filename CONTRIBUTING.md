@@ -51,7 +51,10 @@ per-chapter Makefiles) and no longer apply.
 ## Exercises and cheatsheets
 
 They keep their own build files and read the central math macros from the copy in `slidemk/latex-math/`
-(e.g. `\input{../../slidemk/latex-math/basic-math.tex}`).
+(e.g. `\input{../../slidemk/latex-math/basic-math.tex}`). Exception: the Quarto sheets of the exercise
+template (`exercises/<chapter>/*.qmd`) read the macros from `exercises/_lecture/latex-math-combined.qmd`, a copy of
+the former `latex-math/combined.qmd`, until the template reads the central macros (the copy in `slidemk/` has no
+Quarto version).
 
 Questions not answered here can be asked in the
 [SLDS Mattermost channel](https://lmmisld-lmu-stats-slds.srv.mwn.de/slds/channels/teaching-devops).
