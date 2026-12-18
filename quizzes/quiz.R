@@ -9,7 +9,9 @@
 #             BOM), following a semester plan schedule-<semester>.yml; output: sessions/<semester>/
 # import and new never overwrite an existing YAML source.
 #
-# Usage (working directory: quizzes/; <unit> = chapter folder name in slides/):
+# Usage (working directory: quizzes/; <unit> = chapter name: its folder in slides/ without the number,
+# e.g. regularization for slides/05-regularization; a slide chunk is a deck's path in slides/ without
+# .tex, e.g. 05-regularization/02-l2):
 #   Rscript quiz.R build  <unit>/<unit>.yml
 #   Rscript quiz.R import <particify-export.csv> <unit>/<unit>.yml
 #   Rscript quiz.R new    <unit>/<unit>.yml
@@ -23,6 +25,7 @@ particify_cols = c("format", "body", "additionalText", "options", "correctOption
   "abstentionsAllowed", "duration")
 slides_dir = file.path("..", "slides")
 slides_pdf_dir = file.path("..", "..", "slides-pdf") # relative to the generated solutions file
+# deck slides/<NN>-<chapter>/<NN>-<topic>.tex is published as slides-pdf/<NN>-<chapter>/<NN>-<chapter>-<NN>-<topic>.pdf
 utf16_bom = as.raw(c(0xff, 0xfe))
 
 fail = function(where, msg) stop(sprintf("%s: %s", where, msg), call. = FALSE)
@@ -44,7 +47,14 @@ write_utf16 = function(text, path) {
 
 # ---- Read and validate a YAML source ---------------------------------------------------------
 
-find_chunk = function(chunk) Sys.glob(file.path(slides_dir, "*", paste0(chunk, ".tex")))
+# chunk: deck path in slides/ without .tex, e.g. 05-regularization/02-l2
+find_chunk = function(chunk) {
+  tex = file.path(slides_dir, paste0(chunk, ".tex"))
+  tex[grepl("^[0-9]{2}-[^/]+/[0-9]{2}-[^/]+$", chunk) & file.exists(tex)]
+}
+
+# chapter folder of a unit: slides/<NN>-<unit>
+chapter_dir = function(unit) Sys.glob(file.path(slides_dir, paste0("[0-9][0-9]-", unit)))
 
 is_flag = function(x) is.logical(x) && length(x) == 1L && !is.na(x)
 is_string = function(x) is.character(x) && length(x) == 1L && !is.na(x)
@@ -138,7 +148,9 @@ write_particify = function(quiz, path) {
 }
 
 format_slide_ref = function(ref) {
-  out = sprintf("[%s](%s)", ref$chunk, file.path(slides_pdf_dir, paste0(ref$chunk, ".pdf")))
+  chapter = dirname(ref$chunk)
+  pdf = file.path(slides_pdf_dir, chapter, paste0(chapter, "-", basename(ref$chunk), ".pdf"))
+  out = sprintf("[%s](%s)", ref$chunk, pdf)
   if (!is.null(ref$frame)) out = sprintf("%s, frame \u201c%s\u201d", out, ref$frame)
   if (!is.null(ref$anchor)) out = sprintf("%s: \u201c\u2026%s\u2026\u201d", out, squish(ref$anchor))
   out
@@ -198,7 +210,7 @@ yaml_folded = function(key, value, indent) {
 check_new_target = function(target) {
   if (file.exists(target)) fail(target, "already exists, not overwriting (edit it directly or delete it first)")
   unit = basename(dirname(target))
-  if (!dir.exists(file.path(slides_dir, unit))) fail(unit, "not a chapter folder in slides/")
+  if (length(chapter_dir(unit)) != 1L) fail(unit, "no chapter folder slides/<NN>-<unit>/")
   dir.create(dirname(target), showWarnings = FALSE, recursive = TRUE)
 }
 
@@ -285,7 +297,7 @@ new_quiz = function(target) {
     "# Fields per statement: text (shown in Particify, LaTeX allowed), correct (true/false),",
     "# why (explanation for the solution sheet), slides (list of chunk + frame title), e.g.",
     "#   slides:",
-    "#     - chunk: slides-regu-l2",
+    "#     - chunk: 05-regularization/02-l2",
     "#       frame: 'Ridge Regression / L2 Penalty'",
     paste0("title: ", yaml_quote(basename(dirname(target)))),
     "defaults:",
@@ -371,22 +383,15 @@ build_sessions = function(schedule_path) {
 coverage = function(source) {
   quiz = suppressWarnings(read_quiz(source))
   unit = basename(dirname(source))
-  order_file = file.path(slides_dir, unit, "chapter-order.tex")
-  # chunk order as included in chapter-order.tex (\\includepdf{../../slides-pdf/<chunk>.pdf}), comments ignored
-  in_order = character(0L)
-  if (file.exists(order_file)) {
-    lines = readLines(order_file, warn = FALSE)
-    lines = lines[!grepl("^\\s*%", lines)]
-    in_order = unique(regmatches(lines, regexpr("slides-[A-Za-z0-9_-]+(?=\\.pdf)", lines, perl = TRUE)))
-  }
-  all_chunks = sub("\\.tex$", "", basename(Sys.glob(file.path(slides_dir, unit, "slides-*.tex"))))
-  chunks = c(in_order, setdiff(all_chunks, in_order))
+  dir = chapter_dir(unit)
+  if (length(dir) != 1L) fail(unit, "no chapter folder slides/<NN>-<unit>/")
+  # decks in the order of their numbers (there is no chapter-order.tex since the slidemk migration)
+  chunks = file.path(basename(dir), sub("\\.tex$", "", basename(Sys.glob(file.path(dir, "[0-9][0-9]-*.tex")))))
   refs = function(sts) unlist(lapply(sts, function(s) vapply(s$slides, `[[`, "", "chunk")))
   used = refs(unlist(lapply(quiz$questions, `[[`, "statements"), recursive = FALSE))
   reserve = refs(quiz$reserve)
   for (ch in chunks) {
-    note = if (!ch %in% in_order) "  (not in chapter-order.tex)" else ""
-    message(sprintf("%-40s %3i in questions, %i in reserve%s", ch, sum(used == ch), sum(reserve == ch), note))
+    message(sprintf("%-50s %3i in questions, %i in reserve", ch, sum(used == ch), sum(reserve == ch)))
   }
 }
 

@@ -3,7 +3,7 @@
   
   	\lz
     	
-  	As seen in \href{https://github.com/slds-lmu/lecture_i2ml/raw/master/slides-pdf/slides-advriskmin-regression-l2.pdf}{L2-loss slide 2}, the risk minimizer $\fbayes$ is the conditional mean:
+  	As seen in \href{https://github.com/slds-lmu/lecture_sl/raw/main/slides-pdf/01-advriskmin/01-advriskmin-04-regression-l2-l1.pdf}{L2-loss slide 2}, the risk minimizer $\fbayes$ is the conditional mean:
     	
     	
   	$$  \fxbayes = \E_{y_{|x}} \left[ y_{|x} \right] $$
@@ -40,7 +40,7 @@
     \hat{f}(x) = \E_{y_{|x}} \left[ y_{|x} \right] = \E_y[y]
     $$
     
-    The \href{https://github.com/slds-lmu/lecture_i2ml/blob/master/slides/mathrefresher/slides-probability-theory.pdf}{Law of total expectation} can be used in this case:
+    The \href{https://github.com/slds-lmu/lecture_sl/blob/main/slides-pdf/00-mathrefresher/00-mathrefresher-01-probability-theory.pdf}{Law of total expectation} can be used in this case:
     \lz
     \begin{align*}
     \E_y[y] &= \E_x \left [ \E_{y_{|x}} \left[ y_{|x} \right] \right] \\

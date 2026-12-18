@@ -9,28 +9,31 @@
 **Slides** are located at
 
 ```
-lecture_XYZ/slides/<chapter>/<slide-name>.tex
+lecture_XYZ/slides/<NN>-<chapter>/<NN>-<topic>.tex
 ```
 
-where `<slide-name>` starts with `slide-` or `slide01-` and is also often referred to as a "chunk".
+one deck per file, also often referred to as a "chunk". The two-digit numbers give the order of chapters and
+decks. Each chapter folder also has a `chapter.tex` with the chapter title (`\chaptertitle{...}`); the lecture
+title is in `local/local.tex`. Any other `.tex` file with `\documentclass` directly in a chapter folder is not
+built (and fails the `slide-check` CI): helper or quiz files go into a subfolder.
 
 **Figures** are created either manually and live in
 
 ```
-slides/<chapter>/figure_man/
+slides/<NN>-<chapter>/figure_man/
 ```
 
 or created with an R script in
 
 ```
-slides/<chapter>/rsrc/
+slides/<NN>-<chapter>/rsrc/
 ```
 
 with the outputs located in
 
 ```
-slides/<chapter>/figure/
-slides/<chapter>/tables/
+slides/<NN>-<chapter>/figure/
+slides/<NN>-<chapter>/tables/
 ```
 
 ## Preamble & Title Slide
@@ -40,28 +43,34 @@ Each slideset starts with a preamble and a title slide, looking approximately li
 ```tex
 \documentclass[11pt,compress,t,notes=noshow, xcolor=table]{beamer}
 
-\input{../../style/preamble}
-\input{../../latex-math/basic-math.tex}
-\input{../../latex-math/basic-ml.tex}
-
-\title{Introduction to Machine Learning}
+\input{preamble-slides}
+\input{basic-math}
+\input{basic-ml}
 
 \begin{document}
 
-\titlemeta{Random Forest}{Bagging Ensembles}{
+\titlemeta{Bagging Ensembles}{
     figure_man/rf_majvot_averaging.png
 }{
     \item The basic idea of bagging
     \item The second learning goals
 }
+
+% frames
+
+\endlecture
+\end{document}
 ```
 
+- The preamble and the `latex-math` files are central (`lecture_service_2`, found by `slidemk` and, on Overleaf,
+  through `slidemk/` and the root `latexmkrc`): input them by bare name, never with a relative path.
 - `latex-math` includes used **as needed**. Do not include more than required.
-- The `\titlemeta` macro for the title slide inserts the title slide with 4 positional arguments:
-    1.  The lecture chunk title, e.g. \"CART\"
-    2.  The title for this slide deck
-    3.  Left: A figure
-    4.  Right: An itemized list of learning goals 
+- No `\title`: the lecture title comes from `local/local.tex`, the chapter title from the chapter's `chapter.tex`.
+- The `\titlemeta` macro for the title slide inserts the title slide with 3 positional arguments:
+    1.  The title for this slide deck (the single deck of a chapter uses the chapter title, so the title page
+        shows no extra subtitle)
+    2.  Left: A figure
+    3.  Right: An itemized list of learning goals 
 
 ## Frames
 
@@ -122,7 +131,7 @@ Demo files to see the macros in action in [the demo lecture](https://github.com/
 
 ### `\splitV` column layout helpers
 
-- The `\splitV` helpers should be used to replace any `\begin{columns}` and `\begin{minipage}` environment for splitting slide content into aligned columns, see [their definition here](https://github.com/slds-lmu/lecture_service/blob/main/service/style/splitV.sty) and a short description below.
+- The `\splitV` helpers should be used to replace any `\begin{columns}` and `\begin{minipage}` environment for splitting slide content into aligned columns, see [their definition here](https://github.com/slds-lmu/lecture_service_2/blob/main/style/splitV.sty) (copy: `slidemk/style/splitV.sty`) and a short description below.
 - Create two columns that are either **B**ottom, **C**entered, or **T**op aligned
 - The main variants for `{B, C, T}` exist:
   - `\splitVTT`: Both columns top-aligned
@@ -242,11 +251,12 @@ Keep in mind that:
 - In `references.bib`, only add most relevant information
 - Do not add e.g. `note = {Accessed: 2024-11-17}`
 
-- A **literature list** can be [compiled from this file](https://github.com/slds-lmu/lecture_service/wiki/Slides-Compilation#literature-list), the `Makefile` target `literature` handles this.
+- A **literature list** is compiled from this file: `slidemk` builds `build/slides/<NN>-<chapter>/99-literature.pdf`
+  whenever the chapter (or the whole lecture) is compiled, and `slidemk --release` publishes it.
 
 <details>
 <summary>Technical note</summary>
-The preamble is set up such that package `biblatex` is only loaded if a `references.bib` is detected to avoid spurious errors.   
+The central style is set up such that the bibliography packages are only loaded if a `references.bib` is detected to avoid spurious errors.   
 Note that the `biber` command must be available in `$PATH` / by `latexmk` for this to work.  
 This should be the case of a normal LaTeX installation, but debugging is hard.
 </details>
@@ -259,7 +269,7 @@ This should be the case of a normal LaTeX installation, but debugging is hard.
 - Include them with the `\image` macros
 - Figure paths **must** start *relative to the slide* to make sure they compile locally:
   - **DO**: `\image{figure_man/ridge-vs-sgd-path.png}`
-  - **DO NOT**: `\image{slides/regularization/figure_man/ridge-vs-sgd-path.png}`
+  - **DO NOT**: `\image{slides/05-regularization/figure_man/ridge-vs-sgd-path.png}`
   - Watch out: Overleaf automatically tab-completes figure paths based on the project root :(
 
 ### Positioning in animations with fixed coordinates
@@ -293,7 +303,7 @@ This should be the case of a normal LaTeX installation, but debugging is hard.
 
 #### Using `textpos` directly (alternative)
 
-Example derived from `lecture_sl/slides/gaussian-processes/slides-gp-covariance.tex`:
+Example derived from `lecture_sl/slides/10-gaussian-processes/02-covariance.tex`:
 
 ```tex
 \begin{framei}{matérn kernel}
@@ -321,7 +331,7 @@ Example derived from `lecture_sl/slides/gaussian-processes/slides-gp-covariance.
 ### Placing figures in for loops
 
 - Images can be placed in consecutive frames using for loop over file names
-- Example from `lecture_sl/slides/gaussian-processes/slides-gp-basic.tex`:
+- Example from `lecture_sl/slides/10-gaussian-processes/01-basic.tex`:
 
 ```tex
 \foreach \i [count=\idx from 1] in {2, 5, 10} {
@@ -361,7 +371,8 @@ Google Figures are stored in the [G-Drive](https://drive.google.com/drive/folder
 
 ## Math
 - Have latex formulas in src as readable as possible
-- Use [latex-math](https://github.com/slds-lmu/lecture_service/wiki/latex-math) for common symbols
+- Use the `latex-math` macros for common symbols (central in `lecture_service_2`; this repo's read-only copy
+  `slidemk/latex-math/*.tex` lists them)
 - If an expression is used often but not in latex-math yet, bring it up iun chat and offer to add
 - Use `$$ ... $$` to denote display math, not `\[`
 - The `equation` environment is equivalent to `\[ ... \]`, which we do not use in favor of the simple `$$ ... $$`.
@@ -391,5 +402,5 @@ some code here
 \end{frame}
 ```
 
-- You **can not** use `framei` or `framev` with `fragile` unfortunately.
+- You **can not** use `framei` or `framev` with `fragile` unfortunately; verbatim inside a `vbframe` stops the build.
 - You are free to use any other custom environment or macro (`itemizeXY`, `\imageC`, ...) on a slide with verbatim content

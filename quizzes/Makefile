@@ -2,7 +2,8 @@
 # Generated:    <unit>/<unit>-solutions.md (solution sheet per chapter)
 #               sessions/<semester>/<nn-session>-particify.csv (import into Particify; one per
 #               session, from the semester plan schedule-<semester>.yml)
-# <unit> is the chapter folder name in slides/, e.g. regularization
+# <unit> is the chapter name, its folder in slides/ without the number, e.g. regularization
+# (slides/05-regularization)
 
 SOURCES   := $(wildcard */*.yml)
 SOLUTIONS := $(SOURCES:.yml=-solutions.md)

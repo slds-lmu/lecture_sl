@@ -25,8 +25,8 @@ handed out before reviewing the Rnw one.
 - **Shared children:** for every included child, find all wrappers that include it
   (`grep -l 'child="ex_rnw/<child>.Rnw"' exercises/<chapter>-tex/*.Rnw`), including `collection_<chapter>.Rnw`.
   A change to the child changes all of these sheets: list them in the report and compile them in step 6.
-- Collect the slides the sheet relies on: `slides/<chapter>/slides-*.tex` (use `chapter-order.tex` and the topic to
-  pick the relevant chunks).
+- Collect the slides the sheet relies on: `slides/<NN>-<chapter>/<NN>-<topic>.tex` (the deck numbers give the order;
+  use it and the topic to pick the relevant chunks).
 
 ## 2. Check content (most important)
 
@@ -50,7 +50,8 @@ Build a short table: concept | notation on slides | notation on sheet. Typical m
 - bold vectors (`\thetav`, `\xv`) vs. plain symbols
 - `\log` vs. `log`
 
-Use macros from `latex-math/`. For the macro check, use the skill `slds-lecture-skills:slds-lecture-notation-check`
+Use the `latex-math` macros (central in `lecture_service_2`; this repo's read-only copy `slidemk/latex-math/*.tex`
+lists them). For the macro check, use the skill `slds-lecture-skills:slds-lecture-notation-check`
 instead of duplicating it. It writes a report file `*.notation-check.md` next to the sheet: use it, then delete it;
 never commit it.
 

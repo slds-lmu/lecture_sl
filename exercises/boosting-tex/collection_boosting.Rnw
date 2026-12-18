@@ -5,10 +5,10 @@ library('knitr')
 knitr::set_parent("../../style/preamble_ueb_coll.Rnw")
 @
 
-\input{../../latex-math/basic-math.tex}
-\input{../../latex-math/basic-ml.tex}
-\input{../../latex-math/ml-ensembles.tex}
-\input{../../latex-math/ml-trees.tex}
+\input{../../slidemk/latex-math/basic-math.tex}
+\input{../../slidemk/latex-math/basic-ml.tex}
+\input{../../slidemk/latex-math/ml-ensembles.tex}
+\input{../../slidemk/latex-math/ml-trees.tex}
 
 \kopf{Gradient Boosting}
 

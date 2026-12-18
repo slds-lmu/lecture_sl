@@ -17,6 +17,6 @@ The toolbar of the HTML is not part of this file: _quarto/toolbar.html (_quarto.
 \newcommand{\hdots}{\ldots}
 %%% END
 
-{{< include /../latex-math/combined.qmd >}}
+{{< include /_lecture/latex-math-combined.qmd >}}
 :::
 :::

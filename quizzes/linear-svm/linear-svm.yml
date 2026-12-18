@@ -16,7 +16,7 @@ questions:
           $\gamma = \min_i d(f, \boldsymbol{x}^{(i)})$ is the distance of the closest observation, not
           the average. It is positive iff $f$ separates the data, and the hard-margin SVM maximizes it.
         slides:
-          - chunk: slides-linsvm-hard-margin
+          - chunk: 06-linear-svm/01-hard-margin
             frame: 'Support Vector Machines: Geometry'
             anchor: 'is the smallest distance'
 
@@ -31,10 +31,10 @@ questions:
           observations. Margin violation and misclassification are different things (relevant for the
           soft-margin SVM).
         slides:
-          - chunk: slides-linsvm-hard-margin
+          - chunk: 06-linear-svm/01-hard-margin
             frame: 'Support Vector Machines: Geometry'
             anchor: 'computes the (signed) distance to the separating hyperplane'
-          - chunk: slides-linsvm-hard-margin
+          - chunk: 06-linear-svm/01-hard-margin
             frame: 'Support Vector Machines: Geometry'
             anchor: 'is the smallest distance'
 
@@ -51,10 +51,10 @@ questions:
           maximizing $\gamma$ is equivalent to minimizing $||\boldsymbol{\theta}||$, and hence
           $\frac{1}{2} ||\boldsymbol{\theta}||^2$.
         slides:
-          - chunk: slides-linsvm-hard-margin
+          - chunk: 06-linear-svm/01-hard-margin
             frame: 'Maximum margin separation'
             anchor: 'To ensure uniqueness of the solution'
-          - chunk: slides-linsvm-hard-margin
+          - chunk: 06-linear-svm/01-hard-margin
             frame: 'Maximum margin separation'
             anchor: 'in the objective yields'
 
@@ -67,7 +67,7 @@ questions:
           constraints $y^{(i)} (\boldsymbol{\theta}^T \boldsymbol{x}^{(i)} + \theta_0) \geq 1$ are
           linear in $(\boldsymbol{\theta}, \theta_0)$. Hence it is a convex quadratic program.
         slides:
-          - chunk: slides-linsvm-hard-margin
+          - chunk: 06-linear-svm/01-hard-margin
             frame: 'Quadratic Program'
 
   # dual, support vectors, soft margin, cost parameter C (16.2-16.3)
@@ -85,10 +85,10 @@ questions:
           $\theta_0$ can be reconstructed from any support vector, so the solution depends only on the
           support vectors.
         slides:
-          - chunk: slides-linsvm-hard-margin-dual
+          - chunk: 06-linear-svm/02-hard-margin-dual
             frame: 'Hard Margin SVM Dual'
             anchor: 'directly extract the support vectors'
-          - chunk: slides-linsvm-hard-margin-dual
+          - chunk: 06-linear-svm/02-hard-margin-dual
             frame: 'Dual Variable and Support Vectors'
 
       - text: >-
@@ -100,7 +100,7 @@ questions:
           $\hat\alpha_i > 0 \Rightarrow y^{(i)} f(\boldsymbol{x}^{(i)}) = 1$, not the converse: an
           observation on the margin can have $\hat\alpha_i = 0$.
         slides:
-          - chunk: slides-linsvm-hard-margin-dual
+          - chunk: 06-linear-svm/02-hard-margin-dual
             frame: 'Dual Variable and Support Vectors'
 
       - text: >-
@@ -114,10 +114,10 @@ questions:
           separable data, the solution has no margin violations, which gives the hard-margin SVM as a
           special case.
         slides:
-          - chunk: slides-linsvm-soft-margin
+          - chunk: 06-linear-svm/03-soft-margin
             frame: 'Margin violations'
             anchor: 'controls the relative importance of the two parts'
-          - chunk: slides-linsvm-soft-margin
+          - chunk: 06-linear-svm/03-soft-margin
             frame: 'Cost parameter C'
 
       - text: >-
@@ -129,7 +129,7 @@ questions:
           misclassified ($\zeta^{(i)} > 1$). As in the hard-margin case, margin violation and
           misclassification are different things.
         slides:
-          - chunk: slides-linsvm-soft-margin
+          - chunk: 06-linear-svm/03-soft-margin
             frame: 'Support Vectors'
 
   # hinge loss, support vectors, other losses, Pegasos (16.3-16.5)
@@ -146,10 +146,10 @@ questions:
           $\frac{1}{2} ||\boldsymbol{\theta}||^2 + C \sum_{i=1}^n L(y^{(i)}, f(\boldsymbol{x}^{(i)}))$
           with $L(y, f) = \max(1 - yf, 0)$.
         slides:
-          - chunk: slides-linsvm-erm
+          - chunk: 06-linear-svm/04-erm
             frame: 'Soft-Margin SVM With ERM and Hinge Loss'
             anchor: 'We can also write'
-          - chunk: slides-linsvm-erm
+          - chunk: 06-linear-svm/04-erm
             frame: 'Soft-Margin SVM With ERM and Hinge Loss'
             anchor: 'This now obviously L2-regularized empirical risk minimization'
 
@@ -165,9 +165,9 @@ questions:
           $\max(1 - yf, 0)$: it is flat (0) only for $yf > 1$; for $yf < 1$ it grows linearly, so every
           violator enters with the full weight $C$.
         slides:
-          - chunk: slides-linsvm-soft-margin
+          - chunk: 06-linear-svm/03-soft-margin
             frame: 'Support Vectors'
-          - chunk: slides-linsvm-erm
+          - chunk: 06-linear-svm/04-erm
             frame: 'Soft-Margin SVM With ERM and Hinge Loss'
             anchor: 'We can also write'
 
@@ -181,7 +181,7 @@ questions:
           $y f(\boldsymbol{x}) > 1$, which is why observations beyond the margin are not support
           vectors.
         slides:
-          - chunk: slides-linsvm-erm
+          - chunk: 06-linear-svm/04-erm
             frame: 'Other losses'
 
       - text: >-
@@ -194,9 +194,9 @@ questions:
           penalty still contributes: $\boldsymbol{\theta}^{[t+1]} = (1 - \lambda \alpha)
           \boldsymbol{\theta}^{[t]}$ with step size $\alpha$, i.e., weight decay.
         slides:
-          - chunk: slides-linsvm-optimization
+          - chunk: 06-linear-svm/05-optimization
             frame: 'Training SVM in the primal'
-          - chunk: slides-linsvm-optimization
+          - chunk: 06-linear-svm/05-optimization
             frame: 'Pegasos: SSGD in the Primal'
             anchor: 'Note the weight decay'
 
@@ -210,7 +210,7 @@ reserve:
       other, so the feasible region is empty and there is no solution. Margin violations are only
       possible in the soft-margin SVM via slack variables $\zeta^{(i)} \geq 0$.
     slides:
-      - chunk: slides-linsvm-soft-margin
+      - chunk: 06-linear-svm/03-soft-margin
         frame: 'Non-Separable Data'
 
   - text: >-
@@ -221,7 +221,7 @@ reserve:
       A hyperplane with a few violations and a large margin for most observations may generalize
       better than one without violations but a small margin. This trade-off is controlled by $C$.
     slides:
-      - chunk: slides-linsvm-soft-margin
+      - chunk: 06-linear-svm/03-soft-margin
         frame: 'Margin violations'
         anchor: 'Even for separable data'
 
@@ -233,7 +233,7 @@ reserve:
       0)$ is convex and unconstrained. In contrast to the QP, the slack variables and their
       constraints are gone, but the objective is not differentiable.
     slides:
-      - chunk: slides-linsvm-erm
+      - chunk: 06-linear-svm/04-erm
         frame: 'Soft-Margin SVM With ERM and Hinge Loss'
         anchor: 'The above is convex, without constraints'
 
@@ -244,7 +244,7 @@ reserve:
       $\max(1 - yf, 0) \geq 1$ for $yf \leq 0$ (misclassification) and $\geq 0$ otherwise, so it lies
       above the 0-1 loss everywhere, and as a maximum of two linear functions it is convex.
     slides:
-      - chunk: slides-linsvm-erm
+      - chunk: 06-linear-svm/04-erm
         frame: 'Soft-Margin SVM With ERM and Hinge Loss'
         anchor: 'upper bound on the zero-one loss'
 
@@ -259,9 +259,9 @@ reserve:
       one-dimensional quadratic problem over an interval (box $0 \leq \alpha \leq C$), which SMO
       solves analytically.
     slides:
-      - chunk: slides-linsvm-optimization
+      - chunk: 06-linear-svm/05-optimization
         frame: 'Training SVM in the dual'
         anchor: 'We cannot make any progress'
-      - chunk: slides-linsvm-optimization
+      - chunk: 06-linear-svm/05-optimization
         frame: 'Training SVM in the dual'
         anchor: 'Sequential Minimal Optimization (SMO) exploits'
